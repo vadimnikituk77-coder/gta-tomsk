@@ -15,7 +15,7 @@ export class Gta2TomskScene extends Phaser.Scene {
   private missions=new MissionSystem(); private dialogues!:DialogueSystem; private saveElapsed=0; private px=7.0; private py=14.4; private cx=8.4; private cy=13.4; private inCar=false; private cash=500; private readonly saveKey='gta-tomsk-save-v1';
   private readonly S=64; private readonly world=1408; private resize=()=>this.cameras.main.setZoom(this.zoom());
   constructor(){super('Gta2TomskScene');}
-  preload(){this.load.json('tomsk-osm-map', '/tomsk-map.json');}
+  preload(){this.load.json('tomsk-osm-map', '/gta-tomsk-play/tomsk-map.json');}
   create(){
     ensureTomskSprites(this); this.map=this.cache.json.get('tomsk-osm-map') as MapData;
     if(!this.map?.features?.length) throw new Error('Tomsk OSM map did not load');
