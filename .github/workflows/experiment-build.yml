@@ -11,8 +11,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build Tomsk road network
-        run: python3 tools/build_tomsk_road_graph.py
+      - name: Test Tomsk road graph
+        run: python3 -m unittest discover -s tools -p 'test_*.py'
+      - name: Fetch tagged Tomsk road data
+        run: python3 tools/fetch_tomsk_roads.py --output public/tomsk-roads-osm.json
+      - name: Build layered directional road network
+        run: python3 tools/build_tomsk_road_graph.py --source public/tomsk-roads-osm.json
       - name: Build native GTA2 GMP with traffic arrows
         run: python3 tools/osm_to_gta2_gmp.py
       - name: Upload map conversion data
@@ -20,6 +24,7 @@ jobs:
         with:
           name: tomsk-map-conversion-data
           path: |
+            public/tomsk-roads-osm.json
             prototype/tomsk-road-network.json
             prototype/tomsk-road-network-report.json
             prototype/tomsk.gmp
