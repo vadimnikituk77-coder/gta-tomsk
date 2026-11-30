@@ -72,21 +72,18 @@ export class CityLife {
   private renderWanted() {
     const element = document.getElementById('wanted');
     if (element) {
-      element.textContent = 'Ã¢ÂÂ'.repeat(this.wanted) + 'Ã¢ÂÂ'.repeat(5 - this.wanted);
+      element.textContent = 'ÃÂ¢ÃÂÃÂ'.repeat(this.wanted) + 'ÃÂ¢ÃÂÃÂ'.repeat(5 - this.wanted);
       element.style.color = this.wanted ? '#f0b94f' : '#9da99a';
     }
   }
 
   private makePedestrian(color: number) {
-    const g=this.scene.add.graphics();
-    g.fillStyle(0x101713,.48); g.fillEllipse(2,7,20,12);
-    g.fillStyle(0x171e1d,1); g.fillEllipse(0,2,15,20);
-    g.fillStyle(color,1); g.fillEllipse(0,1,11,15);
-    g.fillStyle(0xd7ae87,1); g.fillCircle(0,-8,5.5);
-    g.fillStyle(0x302b26,1); g.fillEllipse(0,-11,11,5);
-    g.fillStyle(0xe6c9a2,.9); g.fillCircle(-1.7,-8,1); g.fillCircle(1.7,-8,1);
-    g.lineStyle(1,0x111918,.95); g.strokeEllipse(0,2,15,20);
-    return this.scene.add.container(0,0,[g]);
+    const variants: Record<number,string> = {
+      0x526d82:'tomsk-ped-blue', 0x9b6248:'tomsk-ped-rust', 0x687a53:'tomsk-ped-olive',
+      0x8c7798:'tomsk-ped-purple', 0xb18a42:'tomsk-ped-mustard'
+    };
+    const image=this.scene.add.image(0,0,variants[color] ?? 'tomsk-ped-blue');
+    return this.scene.add.container(0,0,[image]);
   }
 
   private spawnPedestrians() {
@@ -106,36 +103,25 @@ export class CityLife {
     }
   }
 
-  private makeCar(color: number, police = false) {
-    const g=this.scene.add.graphics();
-    g.fillStyle(0x101713,.5); g.fillEllipse(2,7,58,29);
-    g.fillStyle(0x151b1b,1); g.fillRoundedRect(-25,-13,50,26,6);
-    g.fillStyle(color,1); g.fillRoundedRect(-23,-11,46,22,4);
-    g.fillStyle(0x293538,1); g.fillRoundedRect(-12,-9,25,18,3);
-    g.fillStyle(0x9eb7b2,1); g.fillRoundedRect(-9,-8,18,16,2);
-    g.fillStyle(0x34464a,1); g.fillRect(-8,-1,16,2);
-    g.fillStyle(0x202728,1); g.fillRect(-18,-15,9,4); g.fillRect(10,-15,9,4); g.fillRect(-18,11,9,4); g.fillRect(10,11,9,4);
-    g.fillStyle(0xf4dfa0,1); g.fillRect(21,-7,3,5); g.fillRect(21,2,3,5);
-    g.fillStyle(0x722d29,1); g.fillRect(-24,-7,3,5); g.fillRect(-24,2,3,5);
-    g.fillStyle(0x252d2d,1); g.fillRect(23,-9,2,18); g.fillRect(-25,-9,2,18);
-    g.lineStyle(1.4,0xffffff,.38); g.strokeRoundedRect(-23,-11,46,22,4);
-    if(police) {
-      g.fillStyle(0xd94a3f,1); g.fillRoundedRect(-8,-19,7,5,1);
-      g.fillStyle(0x4c8ed1,1); g.fillRoundedRect(1,-19,7,5,1);
-      g.fillStyle(0xe5e8e4,1); g.fillRect(-22,-3,44,5);
-      g.fillStyle(0x28333b,1); g.fillRect(-21,-2,42,3);
-    }
-    return this.scene.add.container(0,0,[g]);
+  private makeCar(color: number, police = false, bus = false) {
+    const variants: Record<number,string> = {
+      0x5c7790:'tomsk-car-blue', 0xb1a18a:'tomsk-car-cream', 0x66805c:'tomsk-car-green',
+      0x9b5948:'tomsk-car-red', 0x8c8d88:'tomsk-car-silver'
+    };
+    const key=police?'tomsk-police':bus?'tomsk-bus':(variants[color] ?? 'tomsk-car-blue');
+    const image=this.scene.add.image(0,0,key);
+    return this.scene.add.container(0,0,[image]);
   }
 
   private spawnTraffic() {
     const colors = [0x5c7790, 0xb1a18a, 0x66805c, 0x9b5948, 0x8c8d88];
     const candidates = this.roads.filter(path => this.pathLength(path) > 2.4);
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const route = candidates.length ? candidates[(i * 11 + 3) % candidates.length] : undefined;
       if (!route) continue;
-      const sprite = this.makeCar(colors[i % colors.length]).setDepth(11);
-      const car: TrafficCar = { route, segment: 0, direction: 1, progress: Math.random() * 0.8, speed: 0.009 + Math.random() * 0.004, sprite };
+      const isBus = i === 5;
+      const sprite = this.makeCar(colors[i % colors.length], false, isBus).setDepth(11);
+      const car: TrafficCar = { route, segment: 0, direction: 1, progress: Math.random() * 0.8, speed: isBus ? 0.0065 : 0.009 + Math.random() * 0.004, sprite };
       const p = route[0];
       this.traffic.push(car);
       this.place(sprite, p.x, p.y, 12);

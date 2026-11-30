@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { ensureTomskSprites } from '../systems/TomskSprites';
 
 type Direction = 'up' | 'down' | 'left' | 'right';
 type Building = { x: number; y: number; w: number; h: number; name: string; wood?: boolean; color?: number };
@@ -16,18 +17,19 @@ export class WorldScene extends Phaser.Scene {
   private readonly originX = 64; private readonly originY = 64;
   private readonly missionX = 5.1; private readonly missionY = 4.5;
   private readonly buildings: Building[] = [
-    {x:2,y:2,w:2.3,h:2,name:'ÃÂÃÂÃÂ ÃÂ¡ ÃÂÃÂÃÂÃÂÃÂ§ÃÂÃÂÃÂÃÂÃÂÃÂ',wood:true},
-    {x:7.5,y:1.4,w:3,h:2.1,name:'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂ 24/7',color:0x7d8c77},
-    {x:12.2,y:2.2,w:2.7,h:2.1,name:'ÃÂÃÂÃÂ¢ÃÂÃÂ¡ÃÂÃÂ ÃÂÃÂÃÂ¡',color:0x9a8064},
-    {x:1.3,y:8.2,w:2.7,h:2.2,name:'ÃÂÃÂÃÂ ÃÂÃÂÃÂ¯ÃÂÃÂÃÂ«ÃÂ ÃÂ¢ÃÂÃÂÃÂ¡ÃÂ',wood:true},
-    {x:5.3,y:11.5,w:3.2,h:2.1,name:'ÃÂÃÂÃÂ ÃÂÃÂÃÂ¡ÃÂÃÂÃÂ¯ ÃÂ£ÃÂ¡ÃÂÃÂÃÂ¬ÃÂÃÂ',wood:true},
-    {x:12.3,y:10.6,w:3.1,h:2.4,name:'ÃÂ£ÃÂÃÂÃÂÃÂÃÂ ÃÂ¡ÃÂÃÂ¢ÃÂÃÂ¢',color:0xb3a68a},
-    {x:16.4,y:6.2,w:2.4,h:2.1,name:'ÃÂÃÂÃÂÃÂÃÂÃÂ¬ÃÂÃÂ',color:0x8c9782}
+    {x:2,y:2,w:2.3,h:2,name:'ÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂÃÂ¡ ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ§ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ',wood:true},
+    {x:7.5,y:1.4,w:3,h:2.1,name:'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ 24/7',color:0x7d8c77},
+    {x:12.2,y:2.2,w:2.7,h:2.1,name:'ÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¡ÃÂÃÂÃÂÃÂ ÃÂÃÂÃÂÃÂÃÂÃÂ¡',color:0x9a8064},
+    {x:1.3,y:8.2,w:2.7,h:2.2,name:'ÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂÃÂÃÂÃÂÃÂÃÂ¯ÃÂÃÂÃÂÃÂÃÂÃÂ«ÃÂÃÂ ÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂ¡ÃÂÃÂ',wood:true},
+    {x:5.3,y:11.5,w:3.2,h:2.1,name:'ÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂÃÂÃÂÃÂÃÂÃÂ¡ÃÂÃÂÃÂÃÂÃÂÃÂ¯ ÃÂÃÂ£ÃÂÃÂ¡ÃÂÃÂÃÂÃÂÃÂÃÂ¬ÃÂÃÂÃÂÃÂ',wood:true},
+    {x:12.3,y:10.6,w:3.1,h:2.4,name:'ÃÂÃÂ£ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂÃÂ¡ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ¢',color:0xb3a68a},
+    {x:16.4,y:6.2,w:2.4,h:2.1,name:'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¬ÃÂÃÂÃÂÃÂ',color:0x8c9782}
   ];
 
   constructor(){ super('WorldScene'); }
 
   create(){
+    ensureTomskSprites(this);
     this.world=this.add.graphics();
     this.drawTown(); this.createCar(); this.createPlayer(); this.marker=this.add.graphics().setDepth(7);
     this.cameras.main.setBounds(0,0,1472,1472);
@@ -68,9 +70,9 @@ export class WorldScene extends Phaser.Scene {
     this.world.fillStyle(0x9eaa9b);this.world.fillEllipse(f.x,f.y,72,34);
     this.world.fillStyle(0x477f83);this.world.fillEllipse(f.x,f.y-5,49,23);
     this.world.fillStyle(0xb9c9b8);this.world.fillCircle(f.x,f.y-12,5);
-    this.add.text(f.x,f.y+32,'ÃÂÃÂÃÂÃÂÃÂ¡ÃÂÃÂÃÂÃÂ ÃÂÃÂÃÂ¯',{fontFamily:'Arial',fontSize:'11px',color:'#f4e8c5',fontStyle:'bold',stroke:'#27342b',strokeThickness:3}).setOrigin(.5).setDepth(4);
+    this.add.text(f.x,f.y+32,'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¡ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂÃÂÃÂÃÂÃÂÃÂ¯',{fontFamily:'Arial',fontSize:'11px',color:'#f4e8c5',fontStyle:'bold',stroke:'#27342b',strokeThickness:3}).setOrigin(.5).setDepth(4);
     const a=this.iso(10,1.3);
-    this.add.text(a.x+8,a.y-28,'ÃÂÃÂ ÃÂÃÂ¡ÃÂÃÂÃÂÃÂ¢ ÃÂÃÂÃÂÃÂÃÂÃÂ',{fontFamily:'Arial',fontSize:'12px',color:'#f1d8a4',fontStyle:'bold',stroke:'#26332b',strokeThickness:3}).setOrigin(.5).setDepth(4);
+    this.add.text(a.x+8,a.y-28,'ÃÂÃÂÃÂÃÂ ÃÂÃÂÃÂÃÂ¡ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ',{fontFamily:'Arial',fontSize:'12px',color:'#f1d8a4',fontStyle:'bold',stroke:'#26332b',strokeThickness:3}).setOrigin(.5).setDepth(4);
   }
   private drawBuilding(b:Building){
     const p=this.iso(b.x+b.w/2,b.y+b.h/2),rx=b.w*27,ry=b.h*13.5,h=b.wood?58:72;
@@ -98,35 +100,15 @@ export class WorldScene extends Phaser.Scene {
     this.world.fillStyle(0x71815a,.8);this.world.fillCircle(p.x+7,p.y-34,8);
   }
   private createPlayer(){
-    const p=this.iso(this.gx,this.gy),g=this.add.graphics();
-    g.fillStyle(0x101713,.48); g.fillEllipse(2,7,23,14);
-    g.fillStyle(0x171d1b,1); g.fillEllipse(0,3,17,22);
-    g.fillStyle(0x293f4b,1); g.fillEllipse(0,2,13,17);
-    g.fillStyle(0x425c67,1); g.fillEllipse(-2,0,7,11);
-    g.fillStyle(0x1d2525,1); g.fillEllipse(0,11,12,6);
-    g.fillStyle(0xd8ad86,1); g.fillCircle(0,-9,6.2);
-    g.fillStyle(0x342d27,1); g.fillEllipse(0,-12,12,6);
-    g.fillStyle(0xe1c7a2,.95); g.fillCircle(-2,-9,1.1); g.fillCircle(2,-9,1.1);
-    g.lineStyle(1,0x101715,1); g.strokeEllipse(0,3,17,22);
-    this.actor=this.add.container(p.x,p.y,[g]).setDepth(10);
+    const p=this.iso(this.gx,this.gy);
+    const image=this.add.image(0,0,'tomsk-player');
+    this.actor=this.add.container(p.x,p.y,[image]).setDepth(10);
   }
   private createCar(){
-    const p=this.iso(this.carX,this.carY),g=this.add.graphics();
-    g.fillStyle(0x101713,.48); g.fillEllipse(2,8,78,36);
-    g.fillStyle(0x161b1b,1); g.fillRoundedRect(-35,-16,70,32,8);
-    g.fillStyle(0x9b302b,1); g.fillRoundedRect(-33,-14,66,28,6);
-    g.fillStyle(0xc34c3d,1); g.fillRoundedRect(9,-12,21,24,5);
-    g.fillStyle(0x6f2523,1); g.fillRoundedRect(-30,-12,17,24,4);
-    g.fillStyle(0x252f32,1); g.fillRoundedRect(-12,-12,23,24,4);
-    g.fillStyle(0x91aaa8,1); g.fillRoundedRect(-9,-10,17,20,3);
-    g.fillStyle(0x344348,1); g.fillRect(-8,-1,15,2);
-    g.fillStyle(0x191f20,1); g.fillRect(-26,-18,14,5); g.fillRect(12,-18,14,5); g.fillRect(-26,13,14,5); g.fillRect(12,13,14,5);
-    g.fillStyle(0xf6e3a8,1); g.fillRect(30,-9,4,6); g.fillRect(30,3,4,6);
-    g.fillStyle(0x6e201e,1); g.fillRect(-34,-9,3,6); g.fillRect(-34,3,3,6);
-    g.fillStyle(0xbfc4b7,1); g.fillRect(33,-10,2,20); g.fillRect(-35,-10,2,20);
-    g.lineStyle(1.5,0xe68c73,.95); g.strokeRoundedRect(-33,-14,66,28,6);
-    this.car=this.add.container(p.x,p.y,[g]).setDepth(8);
-    this.add.text(p.x,p.y+29,'ВАЗ-2109',{fontFamily:'Arial',fontSize:'9px',color:'#f4dfb6',stroke:'#1b241e',strokeThickness:3}).setOrigin(.5).setDepth(9);
+    const p=this.iso(this.carX,this.carY);
+    const image=this.add.image(0,0,'tomsk-vaz2109');
+    this.car=this.add.container(p.x,p.y,[image]).setDepth(8);
+    this.add.text(p.x,p.y+31,'ВАЗ-2109',{fontFamily:'Arial',fontSize:'9px',color:'#f4dfb6',stroke:'#1b241e',strokeThickness:3}).setOrigin(.5).setDepth(9);
   }
   private bindTouchControls(){
     document.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(button=>{
@@ -147,15 +129,15 @@ export class WorldScene extends Phaser.Scene {
   private action(){
     if(!this.inCar&&Math.hypot(this.gx-this.carX,this.gy-this.carY)<1.35){
       this.inCar=true;this.actor.setVisible(false);this.cameras.main.startFollow(this.car,true,.1,.1);
-      this.setMission('ÃÂÃÂ ÃÂ ÃÂ£ÃÂÃÂÃÂ!','ÃÂÃÂ¾ÃÂµÃÂ´ÃÂ ÃÂ´ÃÂ¾ ÃÂ¶ÃÂÃÂ»ÃÂÃÂ¾ÃÂ¹ ÃÂ¼ÃÂµÃÂÃÂºÃÂ¸. ÃÂÃÂ°ÃÂÃÂ¸ÃÂ½ÃÂ° ÃÂ±ÃÂÃÂÃÂÃÂÃÂµÃÂµ ÃÂ¿ÃÂµÃÂÃÂµÃÂÃÂ¾ÃÂ´ÃÂ°.');return;
+      this.setMission('ÃÂÃÂÃÂÃÂ ÃÂÃÂ ÃÂÃÂ£ÃÂÃÂÃÂÃÂÃÂÃÂ!','ÃÂÃÂÃÂÃÂ¾ÃÂÃÂµÃÂÃÂ´ÃÂÃÂ ÃÂÃÂ´ÃÂÃÂ¾ ÃÂÃÂ¶ÃÂÃÂÃÂÃÂ»ÃÂÃÂÃÂÃÂ¾ÃÂÃÂ¹ ÃÂÃÂ¼ÃÂÃÂµÃÂÃÂÃÂÃÂºÃÂÃÂ¸. ÃÂÃÂÃÂÃÂ°ÃÂÃÂÃÂÃÂ¸ÃÂÃÂ½ÃÂÃÂ° ÃÂÃÂ±ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂµÃÂÃÂµ ÃÂÃÂ¿ÃÂÃÂµÃÂÃÂÃÂÃÂµÃÂÃÂÃÂÃÂ¾ÃÂÃÂ´ÃÂÃÂ°.');return;
     }
     if(this.inCar){
       this.inCar=false;this.gx=this.carX;this.gy=this.carY+.65;
       const p=this.iso(this.gx,this.gy);this.actor.setPosition(p.x,p.y).setVisible(true);
       this.cameras.main.startFollow(this.actor,true,.08,.08);
-      this.setMission('ÃÂ¡ÃÂ¸ÃÂ±ÃÂ¸ÃÂÃÂÃÂºÃÂ¸ÃÂ¹ ÃÂ¼ÃÂ°ÃÂÃÂÃÂÃÂÃÂ','ÃÂÃÂ¾ÃÂ±ÃÂµÃÂÃÂ¸ÃÂÃÂ ÃÂ´ÃÂ¾ ÃÂ¶ÃÂÃÂ»ÃÂÃÂ¾ÃÂ¹ ÃÂ¼ÃÂµÃÂÃÂºÃÂ¸ ÃÂ ÃÂÃÂÃÂ°ÃÂÃÂ¾ÃÂ³ÃÂ¾ ÃÂ´ÃÂµÃÂÃÂµÃÂ²ÃÂÃÂ½ÃÂ½ÃÂ¾ÃÂ³ÃÂ¾ ÃÂ´ÃÂ¾ÃÂ¼ÃÂ°.');return;
+      this.setMission('ÃÂÃÂ¡ÃÂÃÂ¸ÃÂÃÂ±ÃÂÃÂ¸ÃÂÃÂÃÂÃÂÃÂÃÂºÃÂÃÂ¸ÃÂÃÂ¹ ÃÂÃÂ¼ÃÂÃÂ°ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ','ÃÂÃÂÃÂÃÂ¾ÃÂÃÂ±ÃÂÃÂµÃÂÃÂÃÂÃÂ¸ÃÂÃÂÃÂÃÂ ÃÂÃÂ´ÃÂÃÂ¾ ÃÂÃÂ¶ÃÂÃÂÃÂÃÂ»ÃÂÃÂÃÂÃÂ¾ÃÂÃÂ¹ ÃÂÃÂ¼ÃÂÃÂµÃÂÃÂÃÂÃÂºÃÂÃÂ¸ ÃÂÃÂ ÃÂÃÂÃÂÃÂÃÂÃÂ°ÃÂÃÂÃÂÃÂ¾ÃÂÃÂ³ÃÂÃÂ¾ ÃÂÃÂ´ÃÂÃÂµÃÂÃÂÃÂÃÂµÃÂÃÂ²ÃÂÃÂÃÂÃÂ½ÃÂÃÂ½ÃÂÃÂ¾ÃÂÃÂ³ÃÂÃÂ¾ ÃÂÃÂ´ÃÂÃÂ¾ÃÂÃÂ¼ÃÂÃÂ°.');return;
     }
-    if(this.missionDone){this.cash+=200;this.updateHud();this.setMission('ÃÂÃÂ°ÃÂ´ÃÂ°ÃÂ½ÃÂ¸ÃÂµ ÃÂ²ÃÂÃÂ¿ÃÂ¾ÃÂ»ÃÂ½ÃÂµÃÂ½ÃÂ¾','ÃÂ¢ÃÂ ÃÂ½ÃÂ° ÃÂÃÂ°ÃÂ¹ÃÂ¾ÃÂ½ÃÂµ. ÃÂÃÂÃÂÃÂ»ÃÂµÃÂ´ÃÂÃÂ¹ ÃÂ³ÃÂ¾ÃÂÃÂ¾ÃÂ´ ÃÂ¸ ÃÂ½ÃÂ°ÃÂ¹ÃÂ´ÃÂ¸ ÃÂ¼ÃÂ°ÃÂÃÂ¸ÃÂ½ÃÂ.');}
+    if(this.missionDone){this.cash+=200;this.updateHud();this.setMission('ÃÂÃÂÃÂÃÂ°ÃÂÃÂ´ÃÂÃÂ°ÃÂÃÂ½ÃÂÃÂ¸ÃÂÃÂµ ÃÂÃÂ²ÃÂÃÂÃÂÃÂ¿ÃÂÃÂ¾ÃÂÃÂ»ÃÂÃÂ½ÃÂÃÂµÃÂÃÂ½ÃÂÃÂ¾','ÃÂÃÂ¢ÃÂÃÂ ÃÂÃÂ½ÃÂÃÂ° ÃÂÃÂÃÂÃÂ°ÃÂÃÂ¹ÃÂÃÂ¾ÃÂÃÂ½ÃÂÃÂµ. ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ»ÃÂÃÂµÃÂÃÂ´ÃÂÃÂÃÂÃÂ¹ ÃÂÃÂ³ÃÂÃÂ¾ÃÂÃÂÃÂÃÂ¾ÃÂÃÂ´ ÃÂÃÂ¸ ÃÂÃÂ½ÃÂÃÂ°ÃÂÃÂ¹ÃÂÃÂ´ÃÂÃÂ¸ ÃÂÃÂ¼ÃÂÃÂ°ÃÂÃÂÃÂÃÂ¸ÃÂÃÂ½ÃÂÃÂ.');}
   }
   private blocked(x:number,y:number){
     return this.buildings.some(b=>x>b.x-.35&&x<b.x+b.w+.35&&y>b.y-.35&&y<b.y+b.h+.35);
@@ -180,7 +162,7 @@ export class WorldScene extends Phaser.Scene {
       this.marker.fillStyle(0xffe6a3);this.marker.fillTriangle(m.x,m.y-36,m.x-6,m.y-25,m.x+6,m.y-25);
       if(Math.hypot(this.gx-this.missionX,this.gy-this.missionY)<.8){
         this.missionDone=true;this.cash+=200;this.updateHud();
-        this.setMission('ÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂÃÂ«ÃÂÃÂÃÂÃÂÃÂÃÂÃÂ Ã¢ÂÂ','ÃÂÃÂ¾ÃÂ»ÃÂÃÂÃÂµÃÂ½ÃÂ¾ Ã¢ÂÂ½200. ÃÂ¡ÃÂ°ÃÂ´ÃÂ¸ÃÂÃÂ ÃÂ² ÃÂºÃÂÃÂ°ÃÂÃÂ½ÃÂÃÂ ÃÂ´ÃÂµÃÂ²ÃÂÃÂÃÂºÃÂ ÃÂ¸ ÃÂ¸ÃÂÃÂÃÂ»ÃÂµÃÂ´ÃÂÃÂ¹ ÃÂ³ÃÂ¾ÃÂÃÂ¾ÃÂ´.');
+        this.setMission('ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂÃÂÃÂÃÂ«ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂ¢ÃÂÃÂ','ÃÂÃÂÃÂÃÂ¾ÃÂÃÂ»ÃÂÃÂÃÂÃÂÃÂÃÂµÃÂÃÂ½ÃÂÃÂ¾ ÃÂ¢ÃÂÃÂ½200. ÃÂÃÂ¡ÃÂÃÂ°ÃÂÃÂ´ÃÂÃÂ¸ÃÂÃÂÃÂÃÂ ÃÂÃÂ² ÃÂÃÂºÃÂÃÂÃÂÃÂ°ÃÂÃÂÃÂÃÂ½ÃÂÃÂÃÂÃÂ ÃÂÃÂ´ÃÂÃÂµÃÂÃÂ²ÃÂÃÂÃÂÃÂÃÂÃÂºÃÂÃÂ ÃÂÃÂ¸ ÃÂÃÂ¸ÃÂÃÂÃÂÃÂÃÂÃÂ»ÃÂÃÂµÃÂÃÂ´ÃÂÃÂÃÂÃÂ¹ ÃÂÃÂ³ÃÂÃÂ¾ÃÂÃÂÃÂÃÂ¾ÃÂÃÂ´.');
         this.marker.clear();
       }
     }

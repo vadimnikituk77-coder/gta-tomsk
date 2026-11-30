@@ -1,6 +1,6 @@
 import { WorldScene } from '../scenes/WorldScene';
 
-// BUILD 0.8 — Tomsk rendered as a dense, colourful GTA 2-style overhead game world.
+// BUILD 0.8 â Tomsk rendered as a dense, colourful GTA 2-style overhead game world.
 const proto = WorldScene.prototype as any;
 const originalCreate = proto.create;
 const originalPreload = proto.preload;
@@ -144,16 +144,27 @@ proto.drawTown = function (this: any) {
     if(w>28&&h>20&&area>0.18) {
       for(let k=0;k<Math.min(4,Math.floor(w/20));k++) { const vx=minX+w*(.18+k*.2); g.fillStyle(0x3b4442,0.95); g.fillRect(vx,minY+h*.76,5,3); g.fillStyle(0xb9b8a4,0.85); g.fillRect(vx+1,minY+h*.76,3,1); }
     }
+    // Timber roofs get a dedicated hand-painted shingle sprite with a carved gable motif.
+    if(wood && w>34 && h>24) {
+      s.add.image(cx,cy,`tomsk-house-roof-${i%3}`).setDisplaySize(Math.min(w*.82,100),Math.min(h*.82,70)).setDepth(2.2);
+    }
+    // Shopfront signs add the noisy, lived-in commercial blocks of the GTA 2 city.
+    if(retail && w>42 && h>18 && i%4===0) {
+      const signY=maxY-5;
+      s.add.image(cx,signY,'tomsk-shop-sign').setDisplaySize(Math.min(78,w*.9),14).setDepth(3.1);
+      const words=['\u041f\u0420\u041e\u0414\u0423\u041a\u0422\u042b','\u0410\u041f\u0422\u0415\u041a\u0410','\u041c\u0410\u0413\u0410\u0417\u0418\u041d','\u041a\u0410\u0424\u0415'];
+      s.add.text(cx,signY,words[(i/4|0)%words.length],{fontFamily:'Arial',fontSize:'7px',color:'#f1dfb8',fontStyle:'bold'}).setOrigin(.5).setDepth(3.2);
+    }
   });
 
   // A few unmistakable local landmarks, placed against their real street geometry.
   const label=(x:number,y:number,text:string,size=10)=>{ const p=s.iso(x,y); s.add.text(p.x,p.y,text,{fontFamily:'Arial',fontSize:`${size}px`,color:'#f8e9c2',fontStyle:'bold',stroke:'#18221e',strokeThickness:4,align:'center'}).setOrigin(.5).setDepth(5); };
-  label(7.0,14.7,'НОВО-СОБОРНАЯ ПЛОЩАДЬ',10);
-  label(5.6,17.1,'ГЛАВНЫЙ КОРПУС ТГУ',10);
-  label(8.3,4.2,'ВОСКРЕСЕНСКАЯ ГОРА',10);
+  label(7.0,14.7,'ÐÐÐÐ-Ð¡ÐÐÐÐ ÐÐÐ¯ ÐÐÐÐ©ÐÐÐ¬',10);
+  label(5.6,17.1,'ÐÐÐÐÐÐ«Ð ÐÐÐ ÐÐ£Ð¡ Ð¢ÐÐ£',10);
+  label(8.3,4.2,'ÐÐÐ¡ÐÐ ÐÐ¡ÐÐÐ¡ÐÐÐ¯ ÐÐÐ Ð',10);
   // Major street labels are sparse and follow the real street positions.
   const streetNames=new Set<string>();
-  for(const f of roads) if(f.r>=3&&f.n&&['проспект Ленина','проспект Фрунзе','Сибирская улица','Московский тракт','улица Кирова'].includes(f.n)&&!streetNames.has(f.n)) {
+  for(const f of roads) if(f.r>=3&&f.n&&['Ð¿ÑÐ¾ÑÐ¿ÐµÐºÑ ÐÐµÐ½Ð¸Ð½Ð°','Ð¿ÑÐ¾ÑÐ¿ÐµÐºÑ Ð¤ÑÑÐ½Ð·Ðµ','Ð¡Ð¸Ð±Ð¸ÑÑÐºÐ°Ñ ÑÐ»Ð¸ÑÐ°','ÐÐ¾ÑÐºÐ¾Ð²ÑÐºÐ¸Ð¹ ÑÑÐ°ÐºÑ','ÑÐ»Ð¸ÑÐ° ÐÐ¸ÑÐ¾Ð²Ð°'].includes(f.n)&&!streetNames.has(f.n)) {
     streetNames.add(f.n); const q=f.c[Math.floor(f.c.length/2)]; label(q[0],q[1],f.n.toUpperCase(),7);
   }
 };
