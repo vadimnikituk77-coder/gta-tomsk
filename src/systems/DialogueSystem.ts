@@ -45,7 +45,7 @@ export class DialogueSystem {
   handleAction(x: number, y: number, activeMissionId?: string): boolean {
     if (this.active) { this.advance(); return true; }
     const npc = this.npcs.filter(n => n.id === activeMissionId).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-    if (!npc || Math.hypot(npc.x - x, npc.y - y) > 1.35) return false;
+    if (!npc || Math.hypot(npc.x - x, npc.y - y) > 0.85) return false;
     this.active = npc; this.line = 0; this.renderLine(); return true;
   }
 
