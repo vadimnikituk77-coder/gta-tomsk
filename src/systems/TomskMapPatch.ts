@@ -77,16 +77,37 @@ proto.drawTown = function (this: any) {
     const shadow=pts.map((p:any)=>({x:p.x+4,y:p.y+6}));
     s.polygon(shadow,0x202723);
     s.polygon(pts,roof);
-    g.lineStyle(2.6,0x202723,1); path(pts); g.closePath(); g.strokePath();
-    // A restrained roof graphic makes building types readable at game-camera scale.
+    g.lineStyle(2.8,0x202723,1); path(pts); g.closePath(); g.strokePath();
     const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
-    if(w>24&&h>15) {
-      if(group==='wood') { g.lineStyle(2,0x57382b,0.9); g.lineBetween(minX+w*.2,cy,maxX-w*.2,cy); g.fillStyle(0x513a2d,1); g.fillRect(cx-2,minY+h*.18,5,6); }
-      else if(group==='industrial') { g.fillStyle(0x424e4b,0.9); g.fillRect(minX+w*.2,cy-2,w*.6,4); }
-      else { g.fillStyle(0x4c5753,0.95); g.fillRect(cx-4,cy-3,8,7); }
+    // Hand-authored overhead sprites sit inside actual OSM footprints, leaving the footprint as a dark rim.
+    const name=String(f.n||'').toLowerCase();
+    const archetype=name.includes('университет')||name.includes('тгу')?'civic':group==='wood'?'house':group==='industrial'?'industrial':group==='retail'?'shop':group==='civic'?'civic':'apartment';
+    if(w>24&&h>18&&w*h>620) {
+      const sprite=`tomsk-roof-${archetype}-${i%3}`;
+      s.add.image(cx,cy,sprite).setDisplaySize(w*.82,h*.80).setDepth(1.2+cy/100000);
+    } else if(w>17&&h>13) {
+      g.fillStyle(archetype==='house'?0x5c392a:0x4b5752,1); g.fillRect(cx-3,cy-2,6,4);
     }
-    if(group==='retail'&&w>48&&h>20&&i%7===0) { g.fillStyle(0xb24e38,1); g.fillRect(cx- Math.min(18,w*.22),maxY-6,Math.min(36,w*.44),4); }
+    if(archetype==='civic'&&w>70&&h>35) {
+      g.fillStyle(0xd7bd83,1); g.fillRect(cx-12,cy-2,24,3);
+      g.fillStyle(0x35433d,1); g.fillRect(cx-4,cy-9,8,7);
+    }
   });
+
+  // Sparse parked traffic sprites add arcade-city density without burying the real street layout.
+  const parkedKeys=['tomsk-car-blue','tomsk-car-cream','tomsk-car-green','tomsk-car-red','tomsk-car-silver'];
+  let parked=0;
+  for(let ri=0;ri<roads.length && parked<26;ri++) {
+    const f=roads[ri]; if(!Array.isArray(f.c)||f.c.length<2||Number(f.r)<2) continue;
+    for(let j=1;j<f.c.length && parked<26;j++) {
+      if((ri*7+j*3)%5!==0) continue;
+      const a=f.c[j-1],b=f.c[j],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy); if(len<1.1) continue;
+      const side=parked%2?1:-1,off=.43, x=(a[0]+b[0])*.5+(-dy/len)*off*side, y=(a[1]+b[1])*.5+(dx/len)*off*side;
+      const p=s.iso(x,y),angle=Math.atan2(dy,dx);
+      s.add.image(p.x,p.y,parkedKeys[parked%parkedKeys.length]).setDisplaySize(34,21).setRotation(angle).setDepth(3+p.y/100000);
+      parked++;
+    }
+  }
 };
 
 proto.create = function (this: any, ...args: unknown[]) {

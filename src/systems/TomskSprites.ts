@@ -136,4 +136,74 @@ export function ensureTomskSprites(scene: Phaser.Scene) {
     g.fillStyle(0xc65a43,1); g.fillRect(39,7,4,7); g.fillRect(46,7,4,7); g.fillRect(53,7,4,7);
     g.fillStyle(0xf1dfb8,1); g.fillRect(63,7,4,7); g.fillRect(70,7,4,7);
   });
+  // Distinct overhead building archetypes for the OSM city blocks. These are original game sprites,
+  // not extracted GTA assets: bold silhouettes, saturated roof planes and readable rooftop props.
+  const roofSprite = (key: string, type: 'house'|'apartment'|'industrial'|'shop'|'civic', variant=0) => draw(key, 128, 88, g => {
+    const palettes = {
+      house: [0x9b5638,0xb36a43,0x854a34], apartment: [0x747c78,0x85877b,0x68736f],
+      industrial: [0x65736f,0x78827a,0x596a70], shop: [0x9a8b70,0xb09a78,0x777e78],
+      civic: [0xa69b82,0xb8aa8e,0x8e907f]
+    };
+    const base=palettes[type][variant%3];
+    g.fillStyle(0x101714,.48); g.fillRoundedRect(5,7,118,76,3);
+    g.fillStyle(0x202723,1); g.fillRect(4,4,120,78);
+    g.fillStyle(base,1); g.fillRect(8,8,112,68);
+    g.lineStyle(2,0x202723,1); g.strokeRect(7,7,114,70);
+    if(type==='house') {
+      // Red-brown pitched roof with a central ridge, shingle rows and chimney.
+      g.fillStyle(0x653d2c,1); g.fillRect(13,13,102,58);
+      g.fillStyle(base,1); g.fillRect(16,15,96,54);
+      for(let y=19;y<67;y+=8) {
+        g.lineStyle(1,0xd18a5d,.72); g.lineBetween(17,y,111,y);
+        for(let x=19+(y%16?0:8);x<108;x+=16) { g.fillStyle(0x633b2c,.45); g.fillRect(x,y+1,11,5); }
+      }
+      g.fillStyle(0x573427,1); g.fillRect(15,41,98,6); g.fillStyle(0xd79a69,1); g.fillRect(15,40,98,2);
+      g.fillStyle(0x493128,1); g.fillRect(89,18,10,15); g.fillStyle(0xc58b60,1); g.fillRect(88,17,12,3);
+      g.lineStyle(2,0xe4b17b,.95); g.lineBetween(39,31,64,21); g.lineBetween(64,21,89,31); g.lineBetween(47,32,81,32); g.fillStyle(0xe4b17b,1); g.fillCircle(64,31,3);
+    } else if(type==='industrial') {
+      // Long corrugated factory roof with loading bays and skylight strips.
+      g.fillStyle(0x414d4c,1); g.fillRect(15,15,98,54);
+      for(let x=20;x<110;x+=9) { g.lineStyle(2,0x9aa49a,.58); g.lineBetween(x,17,x,67); }
+      g.fillStyle(0x384849,1); g.fillRect(24,22,80,11);
+      for(let x=28;x<100;x+=18) { g.fillStyle(0xa6c0b7,1); g.fillRect(x,24,12,7); g.fillStyle(0x526d6d,1); g.fillRect(x+1,25,10,2); }
+      g.fillStyle(0x3c4745,1); g.fillRect(16,57,96,8);
+    } else if(type==='shop') {
+      // Flat commercial roof and bright sign bands, characteristic of dense arcade blocks.
+      g.fillStyle(base,1); g.fillRect(14,14,100,58);
+      g.fillStyle(0x3d4d49,1); g.fillRect(18,19,92,18);
+      g.fillStyle(0xb94f3b,1); g.fillRect(18,19,92,6);
+      g.fillStyle(0xe5d3a8,1); g.fillRect(24,29,79,4);
+      for(let x=23;x<104;x+=13) { g.fillStyle(0x34494a,1); g.fillRect(x,44,9,20); g.fillStyle(0xa8c1b6,1); g.fillRect(x+2,46,5,8); }
+      g.fillStyle(0xd5c49e,1); g.fillRect(18,66,92,3);
+    } else if(type==='civic') {
+      // Large institutional roof with symmetrical wings and a central skylight.
+      g.fillStyle(0x6d7167,1); g.fillRect(15,15,98,56);
+      g.fillStyle(base,1); g.fillRect(20,19,88,48);
+      g.fillStyle(0x4b5550,1); g.fillRect(48,24,32,34);
+      g.fillStyle(0xb8c0ae,1); g.fillRect(52,28,24,26);
+      g.fillStyle(0x697a76,1); g.fillRect(56,32,16,18);
+      g.fillStyle(0xd8c9a7,1); g.fillRect(19,22,25,7); g.fillRect(84,22,24,7);
+      for(let x=22;x<43;x+=7) { g.fillStyle(0x3e514f,1); g.fillRect(x,40,4,16); }
+      for(let x=88;x<108;x+=7) { g.fillStyle(0x3e514f,1); g.fillRect(x,40,4,16); }
+    } else {
+      // Apartment roof with stairwell block, vents and a rooftop service grid.
+      g.fillStyle(0x59615d,1); g.fillRect(14,14,100,58);
+      g.lineStyle(1,0xaab0a0,.45); for(let x=22;x<108;x+=14) g.lineBetween(x,17,x,69);
+      g.fillStyle(0x424e4b,1); g.fillRect(47,27,34,29);
+      g.fillStyle(0x9aa49a,1); g.fillRect(51,31,26,21);
+      g.fillStyle(0x46534f,1); g.fillRect(56,35,16,13);
+      for(let x=20;x<108;x+=22) { g.fillStyle(0x414d49,1); g.fillRect(x,59,9,6); g.fillStyle(0xb7b9a5,1); g.fillRect(x+1,60,7,2); }
+    }
+    // Consistent thick dark edge and bright top-left highlight.
+    g.lineStyle(2,0x1d2522,1); g.strokeRect(8,8,112,68);
+    g.lineStyle(1,0xd8c7a2,.65); g.lineBetween(10,9,117,9); g.lineBetween(9,10,9,74);
+  });
+  for(let i=0;i<3;i++) {
+    roofSprite(`tomsk-roof-house-${i}`,'house',i);
+    roofSprite(`tomsk-roof-apartment-${i}`,'apartment',i);
+    roofSprite(`tomsk-roof-industrial-${i}`,'industrial',i);
+    roofSprite(`tomsk-roof-shop-${i}`,'shop',i);
+    roofSprite(`tomsk-roof-civic-${i}`,'civic',i);
+  }
+
 }
