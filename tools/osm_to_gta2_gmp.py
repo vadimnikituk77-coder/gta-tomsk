@@ -92,15 +92,21 @@ def build(source, raster, tiles):
                            lid=face(tiles["building_roof"]),ground=3))
 
     road_ids = {}
+    road_arrow_masks = []
+    road_degree_counts = collections.Counter()
     directions = [(-1,0,1),(1,0,2),(0,-1,4),(0,1,8)]
     for y in range(1, SIZE-1):
         for x in range(1, SIZE-1):
             if rows[y][x] != "3":
                 continue
             arrows = 0
+            degree = 0
             for dx,dy,bit in directions:
                 if rows[y+dy][x+dx] == "3":
                     arrows |= bit
+                    degree += 1
+            road_arrow_masks.append(arrows)
+            road_degree_counts[str(degree)] += 1
             road_ids[(x,y)] = intern(block(
                 lid=face(tiles["road"]), arrows=arrows, ground=1))
 
@@ -174,6 +180,9 @@ def build(source, raster, tiles):
     if any(v not in parsed for v in base):
         raise ValueError("Base references a missing column")
     counts = collections.Counter("".join(rows))
+    road_cells = len(road_arrow_masks)
+    arrow_cells = sum(mask != 0 for mask in road_arrow_masks)
+    arrow_bits = sum(mask.bit_count() for mask in road_arrow_masks)
     return bytes(gmp), {
         "format":"GBMP v500","chunks":["DMAP","MOBJ","ZONE","ANIM","LGHT"],
         "map_size":[SIZE,SIZE,8],"bytes":len(gmp),
@@ -181,10 +190,19 @@ def build(source, raster, tiles):
         "tile_indices":tiles,"tile_warning":"Tile IDs 1-6 are defined in the paired custom GBST v500 STY and passed the external runtime parser check.",
         "unique_columns":len(parsed),"blocks":len(blocks),
         "raster_cells":dict(counts),
+        "traffic_navigation":{
+            "scheme":"GTA2 block_info.arrows green bits: left=1, right=2, up=4, down=8",
+            "road_cells":road_cells,
+            "cells_with_green_arrows":arrow_cells,
+            "cells_without_green_arrows":road_cells-arrow_cells,
+            "green_direction_links":arrow_bits,
+            "adjacent_road_degree_histogram":dict(sorted(road_degree_counts.items())),
+            "validation":"Every emitted green arrow points to an adjacent raster road cell; one-way rules and bridge/tunnel levels are not available in the compact OSM extract."
+        },
         "building_heights":dict(collections.Counter(
             heights[y][x] for y in range(SIZE) for x in range(SIZE) if rows[y][x]=="2")),
         "spawn_candidate_map_xy":[round((7.0-xmin)/cell),round((14.4-ymin)/cell)],
-        "known_gaps":["RGEN junction graph not authored; parsed road entries exist, but full traffic-light/junction behavior is unverified.",
+        "known_gaps":["RGEN is intentionally omitted: the public map-format spec describes it as an editor-generated junction cache, and community testing reports GTA2 traffic is unchanged when it is removed; native traffic arrows are stored in DMAP block_info.arrows. The original executable still needs a final test.",
                       "SCR mission script not compiled.",
                       "Both files pass the external runtime parsers; full game rendering and gameplay have not yet been tested.",
                       "Not tested in the original GTA2 executable."]

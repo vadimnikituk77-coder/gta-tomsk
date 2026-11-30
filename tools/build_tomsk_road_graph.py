@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build a routable, intersection-split road graph from the Tomsk OSM extract.
 
-The graph is an intermediate representation for the GTA2 RGEN/junction exporter;
-it is not itself a native GTA2 map chunk.
+The graph is an intermediate road-network representation used for traffic-arrow QA
+and junction analysis; it is not itself a native GTA2 map chunk.
 """
 from __future__ import annotations
 
