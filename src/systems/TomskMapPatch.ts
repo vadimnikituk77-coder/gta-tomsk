@@ -144,18 +144,72 @@ proto.drawTown = function (this: any) {
     if(w>28&&h>20&&area>0.18) {
       for(let k=0;k<Math.min(4,Math.floor(w/20));k++) { const vx=minX+w*(.18+k*.2); g.fillStyle(0x3b4442,0.95); g.fillRect(vx,minY+h*.76,5,3); g.fillStyle(0xb9b8a4,0.85); g.fillRect(vx+1,minY+h*.76,3,1); }
     }
-    // Timber roofs get a dedicated hand-painted shingle sprite with a carved gable motif.
-    if(wood && w>34 && h>24) {
-      s.add.image(cx,cy,`tomsk-house-roof-${i%3}`).setDisplaySize(Math.min(w*.82,100),Math.min(h*.82,70)).setDepth(2.2);
-    }
-    // Shopfront signs add the noisy, lived-in commercial blocks of the GTA 2 city.
-    if(retail && w>42 && h>18 && i%4===0) {
-      const signY=maxY-5;
-      s.add.image(cx,signY,'tomsk-shop-sign').setDisplaySize(Math.min(78,w*.9),14).setDepth(3.1);
-      const words=['\u041f\u0420\u041e\u0414\u0423\u041a\u0422\u042b','\u0410\u041f\u0422\u0415\u041a\u0410','\u041c\u0410\u0413\u0410\u0417\u0418\u041d','\u041a\u0410\u0424\u0415'];
-      s.add.text(cx,signY,words[(i/4|0)%words.length],{fontFamily:'Arial',fontSize:'7px',color:'#f1dfb8',fontStyle:'bold'}).setOrigin(.5).setDepth(3.2);
-    }
   });
+
+  // Hand-authored street dressing: compact, high-contrast overhead props that give each block an arcade-city identity.
+  const rotated = (cx:number,cy:number,angle:number,shape:number[][]) => shape.map(([x,y])=>({x:cx+x*Math.cos(angle)-y*Math.sin(angle),y:cy+x*Math.sin(angle)+y*Math.cos(angle)}));
+  const propPoly = (cx:number,cy:number,a:number,shape:number[][],color:number,outline=0x202923) => {
+    const pts=rotated(cx,cy,a,shape); s.polygon(pts,color); g.lineStyle(1.4,outline,1); path(pts); g.closePath(); g.strokePath();
+  };
+  const lamp = (x:number,y:number) => {
+    const p=s.iso(x,y); g.fillStyle(0x17201c,0.42); g.fillEllipse(p.x+3,p.y+5,12,7);
+    g.fillStyle(0x343b37,1); g.fillCircle(p.x,p.y,3.8); g.fillStyle(0xb7b19a,1); g.fillCircle(p.x-1,p.y-1,2.1);
+    g.lineStyle(1,0x1d2822,1); g.strokeCircle(p.x,p.y,4.2);
+    g.fillStyle(0xf0d99a,0.45); g.fillCircle(p.x-1,p.y-1,7);
+  };
+  const bench = (x:number,y:number,a:number) => {
+    const p=s.iso(x,y); g.fillStyle(0x1b241f,0.45); g.fillEllipse(p.x+2,p.y+5,23,8);
+    propPoly(p.x,p.y,a,[[-11,-4],[11,-4],[11,4],[-11,4]],0x684a32);
+    propPoly(p.x,p.y,a,[[-10,-2],[10,-2],[10,1],[-10,1]],0xb28a55,0x4c3829);
+    propPoly(p.x,p.y,a,[[-8,4],[-5,4],[-5,8],[-8,8]],0x343b37);
+    propPoly(p.x,p.y,a,[[5,4],[8,4],[8,8],[5,8]],0x343b37);
+  };
+  const dumpster = (x:number,y:number,a:number) => {
+    const p=s.iso(x,y); g.fillStyle(0x18211d,0.42); g.fillEllipse(p.x+2,p.y+5,19,8);
+    propPoly(p.x,p.y,a,[[-9,-7],[9,-7],[9,7],[-9,7]],0x405e56);
+    propPoly(p.x,p.y-1,a,[[-8,-6],[8,-6],[8,5],[-8,5]],0x54776a,0x263c35);
+    propPoly(p.x,p.y,a,[[-10,-8],[10,-8],[10,-5],[-10,-5]],0x293d37);
+    g.fillStyle(0xc3b88f,0.9); g.fillCircle(p.x+Math.cos(a)*4,p.y+Math.sin(a)*4,1.3);
+  };
+  const parkedCar = (x:number,y:number,a:number,variant:number) => {
+    const p=s.iso(x,y), colors=[0xb74737,0x426b86,0xc0b89d,0x777b72,0xd1a34f,0x4e514f];
+    g.fillStyle(0x151d1a,0.55); g.fillEllipse(p.x+3,p.y+7,27,15);
+    propPoly(p.x,p.y,a,[[-17,-10],[17,-10],[19,-7],[19,7],[16,10],[-16,10],[-19,7],[-19,-7]],0x171e1d);
+    propPoly(p.x,p.y-1,a,[[-17,-8],[17,-8],[18,-5],[18,6],[15,9],[-15,9],[-18,6],[-18,-5]],colors[variant%colors.length],0x202725);
+    propPoly(p.x,p.y,a,[[-9,-7],[9,-7],[12,-4],[12,5],[9,7],[-9,7],[-12,5],[-12,-4]],0x263c43,0x1b2728);
+    propPoly(p.x,p.y,a,[[-7,-6],[7,-6],[9,-3],[-9,-3]],0x9ab0ad,0x35413d);
+    propPoly(p.x,p.y,a,[[-9,3],[9,3],[7,6],[-7,6]],0x708c8c,0x35413d);
+    g.fillStyle(0xf1d49a,1); const h1=rotated(p.x,p.y,a,[[-15,-7],[-12,-7]]); g.fillCircle(h1[0].x,h1[0].y,1.5); const h2=rotated(p.x,p.y,a,[[15,-7],[12,-7]]); g.fillCircle(h2[0].x,h2[0].y,1.5);
+    g.fillStyle(0xa74336,1); const r1=rotated(p.x,p.y,a,[[-15,7]]); g.fillCircle(r1[0].x,r1[0].y,1.5); const r2=rotated(p.x,p.y,a,[[15,7]]); g.fillCircle(r2[0].x,r2[0].y,1.5);
+  };
+  const busStop = (x:number,y:number,a:number) => {
+    const p=s.iso(x,y); g.fillStyle(0x17201c,0.5); g.fillEllipse(p.x+4,p.y+7,34,13);
+    propPoly(p.x,p.y,a,[[-17,-8],[17,-8],[17,8],[-17,8]],0x344c4c,0x202a28);
+    propPoly(p.x,p.y,a,[[-14,-6],[14,-6],[14,4],[-14,4]],0x83a6a0,0x2d4845);
+    propPoly(p.x,p.y,a,[[-15,5],[15,5],[15,8],[-15,8]],0x7d6040,0x342d25);
+    propPoly(p.x,p.y,a,[[-18,-10],[18,-10],[18,-7],[-18,-7]],0x343b37);
+    const sign=rotated(p.x,p.y,a,[[13,-13]])[0]; g.fillStyle(0xe4d6ad,1); g.fillCircle(sign.x,sign.y,3); g.fillStyle(0x385b65,1); g.fillCircle(sign.x,sign.y,1.6);
+  };
+  let propIndex=0;
+  for(const f of roads) {
+    if(!Array.isArray(f.c)||f.c.length<2) continue;
+    for(let j=1;j<f.c.length;j++) {
+      const a=f.c[j-1],b=f.c[j],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+      if(len<1.4) continue;
+      const steps=Math.floor(len/2.5);
+      for(let k=1;k<=steps;k++) {
+        const t=k/(steps+1),mx=a[0]+dx*t,my=a[1]+dy*t,nx=-dy/len,ny=dx/len;
+        const side=(propIndex%2?1:-1),off=0.43+(propIndex%3)*0.07,px=mx+nx*off*side,py=my+ny*off*side;
+        const screenA=Math.atan2(dy,dx);
+        if(propIndex%19===4) busStop(px,py,screenA);
+        else if(propIndex%13===7) bench(px,py,screenA);
+        else if(propIndex%11===2) dumpster(px,py,screenA);
+        else if(propIndex%7===0) parkedCar(px,py,screenA,propIndex);
+        else if(propIndex%3===0) lamp(px,py);
+        propIndex++;
+      }
+    }
+  }
 
   // A few unmistakable local landmarks, placed against their real street geometry.
   const label=(x:number,y:number,text:string,size=10)=>{ const p=s.iso(x,y); s.add.text(p.x,p.y,text,{fontFamily:'Arial',fontSize:`${size}px`,color:'#f8e9c2',fontStyle:'bold',stroke:'#18221e',strokeThickness:4,align:'center'}).setOrigin(.5).setDepth(5); };
