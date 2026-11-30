@@ -52,15 +52,39 @@ proto.drawTown = function (this: any) {
   });
   for(const f of features) if(f.t==='w') stroke(f.c,f.k==='river'?25:10,0x397181,1);
 
-  // Streets: bold dark outline and a single asphalt fill, with markings only on main arteries.
+  // GTA 2-style streets: concrete sidewalks, hard kerbs, dark asphalt and compact junctions.
   for(const f of roads) {
     const rank=Number(f.r)||1, major=rank>=3, secondary=rank===2;
-    stroke(f.c,major?43:secondary?34:25,0x292f30,1);
-    stroke(f.c,major?38:secondary?29:21,major?0x55595a:0x60615d,1);
-    if(major) {
-      const pts=screen(f.c); g.lineStyle(2,0xd1bd85,0.72);
-      for(let j=1;j<pts.length;j++) { const a=pts[j-1],b=pts[j],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy); if(len<2) continue; for(let d=8;d<len;d+=42) { const e=Math.min(d+13,len); g.lineBetween(a.x+dx*d/len,a.y+dy*d/len,a.x+dx*e/len,a.y+dy*e/len); } }
+    const sw=major?49:secondary?39:29, kw=major?43:secondary?33:24, aw=major?37:secondary?28:20;
+    stroke(f.c,sw,0x77766b,1);       // sidewalk / concrete apron
+    stroke(f.c,kw,0x292e2d,1);       // kerb shadow
+    stroke(f.c,aw,major?0x4d5151:0x555854,1); // asphalt
+    const pts=screen(f.c);
+    // Small curb highlights give the roads a crisp, game-map edge.
+    g.lineStyle(1.4,0xa6a08b,0.62); path(pts); g.strokePath();
+    // Raised junction pads soften intersections where OSM road segments meet.
+    const jr=major?22:secondary?17:12;
+    for(let k=0;k<pts.length;k++) {
+      const p=pts[k];
+      g.fillStyle(0x292e2d,1); g.fillCircle(p.x,p.y,jr+2);
+      g.fillStyle(major?0x4d5151:0x555854,1); g.fillCircle(p.x,p.y,jr-1);
     }
+    if(major) {
+      g.lineStyle(2,0xd1bd85,0.72);
+      for(let j=1;j<pts.length;j++) { const a=pts[j-1],b=pts[j],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy); if(len<2) continue;
+        for(let d=8;d<len;d+=42) { const e=Math.min(d+13,len); g.lineBetween(a.x+dx*d/len,a.y+dy*d/len,a.x+dx*e/len,a.y+dy*e/len); }
+      }
+      // Sparse zebra crossings on selected arterial segments.
+      if((f.c.length%3)===0) for(let j=1;j<pts.length;j+=2) {
+        const a=pts[j-1],b=pts[j],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy); if(len<48) continue;
+        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,nx=-dy/len,ny=dx/len,tx=dx/len,ty=dy/len;
+        g.fillStyle(0x292e2d,0.9); g.fillRect(mx-13,my-13,26,26);
+        g.fillStyle(0xd8d2b8,0.9);
+        for(let q=-3;q<=3;q++) { const cx=mx+tx*q*4,cy=my+ty*q*4; g.fillPoints([{x:cx+nx*10,y:cy+ny*10},{x:cx-nx*10,y:cy-ny*10},{x:cx-nx*10+tx*2,y:cy-ny*10+ty*2},{x:cx+nx*10+tx*2,y:cy+ny*10+ty*2}],true); }
+      }
+    }
+    // Manholes: a few repeatable urban details, never on every segment.
+    if((f.c.length+rank)%4===0 && pts.length>2) { const p=pts[Math.floor(pts.length/2)]; g.fillStyle(0x303535,1); g.fillCircle(p.x,p.y,4); g.lineStyle(1,0x888b80,0.9); g.strokeCircle(p.x,p.y,3); }
   }
 
   // Buildings become compact arcade blocks: flat colour roofs, one dark outline, one simple roof mark.
