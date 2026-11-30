@@ -14,6 +14,7 @@ export class WorldScene extends Phaser.Scene {
   private carX = 10.6; private carY = 7.3;
   private inCar = false; private cash = 500; private missionDone = false; private pulse = 0;
   private readonly originX = 1150; private readonly originY = 100;
+  private readonly missionX = 5.1; private readonly missionY = 4.5;
   private readonly buildings: Building[] = [
     {x:2,y:2,w:2.3,h:2,name:'ДОМ С НАЛИЧНИКАМИ',wood:true},
     {x:7.5,y:1.4,w:3,h:2.1,name:'МАГАЗИН 24/7',color:0x7d8c77},
@@ -120,10 +121,8 @@ export class WorldScene extends Phaser.Scene {
       const dir=button.dataset.dir as Direction;
       const down=(e:PointerEvent)=>{e.preventDefault();button.setPointerCapture(e.pointerId);this.held.add(dir);};
       const up=(e:PointerEvent)=>{e.preventDefault();this.held.delete(dir);};
-      button.addEventListener('pointerdown',down);
-      button.addEventListener('pointerup',up);
-      button.addEventListener('pointercancel',up);
-      button.addEventListener('lostpointercapture',up);
+      button.addEventListener('pointerdown',down);button.addEventListener('pointerup',up);
+      button.addEventListener('pointercancel',up);button.addEventListener('lostpointercapture',up);
     });
     document.getElementById('action')?.addEventListener('pointerdown',e=>{e.preventDefault();this.action();});
   }
@@ -153,8 +152,9 @@ export class WorldScene extends Phaser.Scene {
     const dt=Math.min(delta/16.67,2);
     const up=this.isDown('W','UP')||this.held.has('up'),down=this.isDown('S','DOWN')||this.held.has('down');
     const left=this.isDown('A','LEFT')||this.held.has('left'),right=this.isDown('D','RIGHT')||this.held.has('right');
-    const dx=(right?1:0)-(left?1:0),dy=(down?1:0)-(up?1:0),sprint=this.isDown('SHIFT');
-    const velocity=this.inCar?.095:(sprint?.052:.034);
+    const screenX=(right?1:0)-(left?1:0),screenY=(down?1:0)-(up?1:0),sprint=this.isDown('SHIFT');
+    const dx=(screenX+screenY)*.5,dy=(screenY-screenX)*.5;
+    const velocity=this.inCar?0.095:(sprint?0.052:0.034);
     const nx=this.gx+dx*velocity*dt,ny=this.gy+dy*velocity*dt;
     if(dx||dy){if(!this.blocked(nx,this.gy))this.gx=Phaser.Math.Clamp(nx,.3,20.7);if(!this.blocked(this.gx,ny))this.gy=Phaser.Math.Clamp(ny,.3,20.7);}
     if(this.inCar){this.carX=this.gx;this.carY=this.gy;const p=this.iso(this.carX,this.carY);this.car.setPosition(p.x,p.y);}
@@ -162,11 +162,11 @@ export class WorldScene extends Phaser.Scene {
     if(this.input.keyboard?.checkDown(this.keys['E'],250)||this.input.keyboard?.checkDown(this.keys['SPACE'],250))this.action();
     this.pulse+=dt*.08;this.marker.clear();
     if(!this.missionDone){
-      const m=this.iso(3.1,3.2),r=18+Math.sin(this.pulse)*5;
+      const m=this.iso(this.missionX,this.missionY),r=18+Math.sin(this.pulse)*5;
       this.marker.lineStyle(3,0xffd66e,.9);this.marker.strokeCircle(m.x,m.y-8,r);
       this.marker.fillStyle(0xffd66e,.18);this.marker.fillCircle(m.x,m.y-8,r+7);
       this.marker.fillStyle(0xffe6a3);this.marker.fillTriangle(m.x,m.y-36,m.x-6,m.y-25,m.x+6,m.y-25);
-      if(Math.hypot(this.gx-3.1,this.gy-3.2)<.8){
+      if(Math.hypot(this.gx-this.missionX,this.gy-this.missionY)<.8){
         this.missionDone=true;this.cash+=200;this.updateHud();
         this.setMission('ЗАДАНИЕ ВЫПОЛНЕНО ✓','Получено ₽200. Садись в красную девятку и исследуй город.');
         this.marker.clear();
