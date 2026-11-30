@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { WorldScene } from './scenes/WorldScene';
+import './systems/CityLifePatch';
 import './style.css';
 
 const game = new Phaser.Game({
