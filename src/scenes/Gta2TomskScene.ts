@@ -11,7 +11,7 @@ export class Gta2TomskScene extends Phaser.Scene {
   private map!:MapData; private g!:Phaser.GameObjects.Graphics; private marker!:Phaser.GameObjects.Graphics;
   private player!:Phaser.GameObjects.Image; private car!:Phaser.GameObjects.Image;
   private keys:Record<string,Phaser.Input.Keyboard.Key>={}; private held=new Set<Dir>(); private buildings:Feature[]=[];
-  private missions=new MissionSystem(); private px=7.0; private py=14.4; private cx=8.4; private cy=13.4; private inCar=false; private cash=500;;
+  private missions=new MissionSystem(); private px=7.0; private py=14.4; private cx=8.4; private cy=13.4; private inCar=false; private cash=500;
   private readonly S=64; private readonly world=1408; private resize=()=>this.cameras.main.setZoom(this.zoom());
   constructor(){super('Gta2TomskScene');}
   preload(){this.load.json('tomsk-osm-map','/gta-tomsk/tomsk-map.json');}
