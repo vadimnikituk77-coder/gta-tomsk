@@ -11,7 +11,7 @@ const game = new Phaser.Game({
   width: window.innerWidth,
   height: window.innerHeight,
   scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
-  render: { antialias: true, pixelArt: false, roundPixels: true },
+  render: { antialias: false, pixelArt: true, roundPixels: true },
   scene: [WorldScene]
 });
 
