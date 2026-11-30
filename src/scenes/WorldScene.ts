@@ -32,14 +32,14 @@ export class WorldScene extends Phaser.Scene {
     this.drawTown(); this.createCar(); this.createPlayer(); this.marker=this.add.graphics().setDepth(7);
     this.cameras.main.setBounds(0,0,1472,1472);
     this.cameras.main.startFollow(this.actor,true,0.08,0.08);
-    this.cameras.main.setZoom(Math.min(window.innerWidth<700?0.82:1,1));
+    this.cameras.main.setZoom(window.innerWidth<700?0.62:0.9);
     this.cameras.main.setBackgroundColor('#17231e');
     if(this.input.keyboard) this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,SHIFT') as Record<string,Phaser.Input.Keyboard.Key>;
     else this.keys={};
     this.bindTouchControls();
     this.events.once('destroy',()=>this.held.clear());
     document.getElementById('loading')?.classList.add('hidden');
-    this.scale.on('resize',(size:Phaser.Structs.Size)=>this.cameras.main.setZoom(Math.min(size.width<700?0.82:1,1)));
+    this.scale.on('resize',(size:Phaser.Structs.Size)=>this.cameras.main.setZoom(size.width<700?0.62:0.9));
   }
 
   private iso(x:number,y:number){return{x:this.originX+x*64,y:this.originY+y*64};}
@@ -48,7 +48,7 @@ export class WorldScene extends Phaser.Scene {
     points.forEach((p,i)=>i?this.world.lineTo(p.x,p.y):this.world.moveTo(p.x,p.y));
     this.world.closePath(); this.world.fillPath();
   }
-  private diamond(x:number,y:number,_rx:number,_ry:number,fill:number){
+  private diamond(x:number,y:number,rx:number,ry:number,fill:number){
     const p=this.iso(x,y); this.world.fillStyle(fill,1); this.world.fillRect(p.x-32,p.y-32,64,64);
   }
   private drawTown(){
@@ -99,20 +99,26 @@ export class WorldScene extends Phaser.Scene {
   }
   private createPlayer(){
     const p=this.iso(this.gx,this.gy),g=this.add.graphics();
-    g.fillStyle(0x17211d,.3);g.fillEllipse(0,12,24,11);
-    g.fillStyle(0x222a2c);g.fillRoundedRect(-7,-2,14,18,4);
-    g.fillStyle(0xd0a47c);g.fillCircle(0,-9,7);
-    g.fillStyle(0x292c2a);g.fillRect(-6,-16,12,5);
+    g.fillStyle(0x101713,.38);g.fillEllipse(2,4,22,15);
+    g.fillStyle(0x202725);g.fillEllipse(0,1,16,22);
+    g.fillStyle(0x222a2c);g.fillEllipse(0,2,12,16);
+    g.fillStyle(0xd0a47c);g.fillCircle(0,-7,6);
+    g.fillStyle(0x292c2a);g.fillEllipse(0,-10,11,6);
+    g.fillStyle(0xb5c2b8,.85);g.fillCircle(-2,0,1.3);g.fillCircle(2,0,1.3);
     this.actor=this.add.container(p.x,p.y,[g]).setDepth(10);
   }
   private createCar(){
     const p=this.iso(this.carX,this.carY),g=this.add.graphics();
-    g.fillStyle(0x18201d);g.fillEllipse(0,8,72,29);
-    g.fillStyle(0x9b3c32);g.fillRoundedRect(-33,-14,66,29,8);
-    g.fillStyle(0xc15a43);g.fillRoundedRect(-21,-22,42,18,6);
-    g.fillStyle(0x8ca4a0);g.fillRoundedRect(-15,-20,30,12,3);
-    g.fillStyle(0x252a29);g.fillRect(-28,8,12,5);g.fillRect(17,8,12,5);
-    g.fillStyle(0xf0d99a);g.fillRect(27,-7,5,5);
+    g.fillStyle(0x101713,.42);g.fillEllipse(0,7,76,34);
+    g.fillStyle(0x171d1a);g.fillRoundedRect(-34,-15,68,30,7);
+    g.fillStyle(0x9b3c32);g.fillRoundedRect(-32,-14,64,28,6);
+    g.fillStyle(0xc15a43);g.fillRoundedRect(13,-11,16,22,4);
+    g.fillStyle(0x303d3d);g.fillRoundedRect(-13,-11,25,22,4);
+    g.fillStyle(0x91aaa5);g.fillRoundedRect(-10,-9,20,18,3);
+    g.fillStyle(0x252a29);g.fillRect(-25,-17,13,5);g.fillRect(13,-17,13,5);g.fillRect(-25,12,13,5);g.fillRect(13,12,13,5);
+    g.fillStyle(0xf3dfa4);g.fillRect(29,-9,4,6);g.fillRect(29,3,4,6);
+    g.fillStyle(0x6e2824);g.fillRect(-33,-9,3,6);g.fillRect(-33,3,3,6);
+    g.lineStyle(1,0xe29a7d,.75);g.strokeRoundedRect(-32,-14,64,28,6);
     this.car=this.add.container(p.x,p.y,[g]).setDepth(8);
     this.add.text(p.x,p.y+28,'ÐÐÐ-2109',{fontFamily:'Arial',fontSize:'9px',color:'#f4dfb6',stroke:'#1b241e',strokeThickness:3}).setOrigin(.5).setDepth(9);
   }

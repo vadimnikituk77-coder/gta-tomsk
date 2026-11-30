@@ -1,6 +1,6 @@
 import { WorldScene } from '../scenes/WorldScene';
 
-// BUILD 0.4 â actual OSM way geometry projected into the isometric game grid.
+// BUILD 0.4 Ã¢ÂÂ actual OSM way geometry projected into the isometric game grid.
 const proto = WorldScene.prototype as any;
 const originalCreate = proto.create;
 const originalPreload = proto.preload;
@@ -53,9 +53,20 @@ proto.drawTown = function (this: any) {
     const asphalt = major ? 34 : secondary ? 25 : 17;
     stroke(f.c, casing, major ? 0x9a9585 : 0x827f72, 1);
     stroke(f.c, asphalt, major ? 0x363c3b : 0x3e4440, 1);
+    if (major) {
+      const path = screen(f.c);
+      g.lineStyle(2, 0xc0ad7b, 0.62);
+      for (let j = 1; j < path.length; j++) {
+        const a = path[j-1], b = path[j], dx = b.x-a.x, dy = b.y-a.y, len = Math.hypot(dx,dy);
+        for (let d = 8; d < len; d += 30) {
+          const e = Math.min(d+13,len), t0=d/len, t1=e/len;
+          g.lineBetween(a.x+dx*t0,a.y+dy*t0,a.x+dx*t1,a.y+dy*t1);
+        }
+      }
+    }
   }
 
-  // Mapped building footprints, lightly extruded for the GTA 2 isometric look.
+  // Mapped building footprints rendered as GTA 2-style overhead rooftops.
   const buildings = features.filter((f: any) => f.t === 'b').sort((a: any, b: any) => {
     const centre = (f: any) => f.c.reduce((v: number, p: number[]) => v + p[0] + p[1], 0) / f.c.length;
     return centre(a) - centre(b);
@@ -68,20 +79,30 @@ proto.drawTown = function (this: any) {
     }, 0)) / 2;
     const levels = Math.max(1, Math.min(5, Number(f.h) || 1));
 
-    const wood = ['house', 'detached', 'semidetached_house', 'residential'].includes(f.b) || /Ð´ÐµÑÐµÐ²|ÑÑÐ°Ð´ÑÐ±/i.test(f.n || '');
-    const roof = wood ? (i % 3 === 0 ? 0x704b36 : 0x855b3e) : [0x68716a, 0x8c8778, 0x777d78, 0x9b927e][i % 4];
-    const wall = wood ? 0x986947 : 0xa59c85;
-    // GTA 2-style overhead rooftops: flat readable footprints, no isometric wall extrusion.
+    const kind = String(f.b || '').toLowerCase();
+    const wood = ['house', 'detached', 'semidetached_house', 'hut', 'bungalow'].includes(kind);
+    const industrial = ['industrial', 'warehouse', 'commercial'].includes(kind);
+    const roof = wood ? [0x744a35, 0x85563a, 0x956646][i % 3] : industrial ? [0x59645f, 0x68716b, 0x77766b][i % 3] : [0x73786e, 0x8c8778, 0x777d78, 0x9b927e, 0x666f69][i % 5];
+    const edge = wood ? 0xd0a16e : 0xc3bba4;
+    const shadow = p.map((v: any) => ({x:v.x+4,y:v.y+5}));
+    s.polygon(shadow, 0x18211d);
     s.polygon(p, roof);
-    g.lineStyle(1.5, wood ? 0xc49a6a : 0xbeb69f, 0.85);
+    g.lineStyle(2, 0x252c27, 0.95);
     g.beginPath(); p.forEach((v: any, j: number) => j ? g.lineTo(v.x,v.y) : g.moveTo(v.x,v.y)); g.closePath(); g.strokePath();
-    if (area > 0.16) {
+    g.lineStyle(1, edge, 0.82);
+    g.beginPath(); p.forEach((v: any, j: number) => j ? g.lineTo(v.x,v.y) : g.moveTo(v.x,v.y)); g.closePath(); g.strokePath();
+    if (area > 0.11) {
       const cx = p.reduce((v: number, q: any) => v + q.x, 0) / p.length;
       const cy = p.reduce((v: number, q: any) => v + q.y, 0) / p.length;
-      g.fillStyle(wood ? 0x4d3427 : 0x555b56, 0.9);
-      g.fillRect(cx - 8, cy - 6, 16, 12);
-      g.lineStyle(1, wood ? 0xd0a16c : 0x9ca49a, 0.8);
-      g.strokeRect(cx - 8, cy - 6, 16, 12);
+      const rw = Math.max(5, Math.min(20, Math.sqrt(area) * 13));
+      const rh = Math.max(4, Math.min(13, rw * 0.55));
+      g.fillStyle(wood ? 0x4b3024 : 0x4b514c, 0.96);
+      g.fillRect(cx-rw/2, cy-rh/2, rw, rh);
+      g.lineStyle(1, edge, 0.8); g.strokeRect(cx-rw/2, cy-rh/2, rw, rh);
+      if (area > 0.55 && !wood) {
+        g.fillStyle(0x9b9b89, 0.9); g.fillRect(cx-rw/2+3, cy-rh/2+2, 4, 3);
+        g.fillStyle(0x343b37, 0.9); g.fillRect(cx+rw/2-7, cy-rh/2+2, 4, 3);
+      }
     }
   });
 
@@ -90,18 +111,21 @@ proto.drawTown = function (this: any) {
     const p = s.iso(x, y);
     s.add.text(p.x, p.y, text, { fontFamily: 'Arial', fontSize: `${size}px`, color: '#f4e8c5', fontStyle: 'bold', stroke: '#26332b', strokeThickness: 3, align: 'center' }).setOrigin(0.5).setDepth(5);
   };
-  label(7.0, 14.7, 'ÐÐÐÐ-Ð¡ÐÐÐÐ ÐÐÐ¯ ÐÐÐÐ©ÐÐÐ¬', 10);
-  label(5.6, 17.1, 'ÐÐÐÐÐÐ«Ð ÐÐÐ ÐÐ£Ð¡ Ð¢ÐÐ£', 10);
-  label(8.3, 4.2, 'ÐÐÐ¡ÐÐ ÐÐ¡ÐÐÐ¡ÐÐÐ¯ ÐÐÐ Ð', 10);
-  const wantedNames = ['Ð¿ÑÐ¾ÑÐ¿ÐµÐºÑ ÐÐµÐ½Ð¸Ð½Ð°', 'Ð¿ÑÐ¾ÑÐ¿ÐµÐºÑ ÐÐ¸ÑÐ¾Ð²Ð°', 'Ð¿ÑÐ¾ÑÐ¿ÐµÐºÑ Ð¤ÑÑÐ½Ð·Ðµ', 'ÑÐ»Ð¸ÑÐ° ÐÐ°Ð³Ð°ÑÐ¸Ð½Ð°', 'Ð¡Ð¸Ð±Ð¸ÑÑÐºÐ°Ñ ÑÐ»Ð¸ÑÐ°', 'ÑÐ»Ð¸ÑÐ° Ð¡Ð¾Ð²ÐµÑÑÐºÐ°Ñ', 'Ð½Ð°Ð±ÐµÑÐµÐ¶Ð½Ð°Ñ ÑÐµÐºÐ¸ Ð£ÑÐ°Ð¹ÐºÐ¸'];
-  const seen = new Set<string>();
-  for (const name of wantedNames) {
-    const f = features.find((v: any) => v.t === 'r' && v.n === name && !seen.has(name));
-    if (!f) continue;
-    seen.add(name);
-    const mid = f.c[Math.floor(f.c.length / 2)];
-    label(mid[0], mid[1], name.toUpperCase(), 8);
-  }
+  label(7.0, 14.7, 'НОВО-СОБОРНАЯ ПЛОЩАДЬ', 10);
+  label(5.6, 17.1, 'ГЛАВНЫЙ КОРПУС ТГУ', 10);
+  label(8.3, 4.2, 'ВОСКРЕСЕНСКАЯ ГОРА', 10);
+  // Small canopy clusters give the mapped green spaces the dense arcade-city feel.
+  const tree = (x: number, y: number, tint: number) => {
+    const q = s.iso(x,y);
+    g.fillStyle(0x17221c,0.42); g.fillEllipse(q.x+3,q.y+7,27,13);
+    g.fillStyle(0x273b2b,1); g.fillCircle(q.x,q.y,13);
+    g.fillStyle(tint,1); g.fillCircle(q.x-4,q.y-4,9);
+    g.fillStyle(0x71845a,0.85); g.fillCircle(q.x+5,q.y-5,6);
+    g.lineStyle(1,0x24352a,0.9); g.strokeCircle(q.x,q.y,13);
+  };
+  const parkTrees: [number, number][] = [[5.9,13.7],[6.5,13.3],[7.8,13.7],[8.2,14.5],[7.7,15.5],[6.5,15.8],[5.8,15.1],[9.1,14.9],[4.8,16.0],[10.5,13.4]];
+  parkTrees.forEach(([x,y],i)=>tree(x,y,[0x456b43,0x527548,0x3f6340][i%3]));
+  // Street names are intentionally restrained; the road geometry remains the primary visual.
 };
 
 proto.create = function (this: any, ...args: unknown[]) {

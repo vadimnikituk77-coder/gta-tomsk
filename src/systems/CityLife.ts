@@ -72,7 +72,7 @@ export class CityLife {
   private renderWanted() {
     const element = document.getElementById('wanted');
     if (element) {
-      element.textContent = '★'.repeat(this.wanted) + '☆'.repeat(5 - this.wanted);
+      element.textContent = 'â'.repeat(this.wanted) + 'â'.repeat(5 - this.wanted);
       element.style.color = this.wanted ? '#f0b94f' : '#9da99a';
     }
   }
@@ -105,12 +105,15 @@ export class CityLife {
 
   private makeCar(color: number, police = false) {
     const g = this.scene.add.graphics();
-    g.fillStyle(0x101713, 0.38); g.fillEllipse(0, 9, 55, 22);
-    g.fillStyle(0x202522); g.fillRoundedRect(-24, -10, 48, 21, 5);
-    g.fillStyle(color); g.fillRoundedRect(-23, -13, 46, 20, 5);
-    g.fillStyle(0x9bada7); g.fillRoundedRect(-13, -17, 26, 10, 3);
-    g.fillStyle(0x252b29); g.fillRect(-19, 5, 9, 5); g.fillRect(10, 5, 9, 5);
-    g.fillStyle(0xf4dda1); g.fillRect(19, -8, 4, 4);
+    g.fillStyle(0x101713, 0.42); g.fillEllipse(1, 7, 57, 27);
+    g.fillStyle(0x171d1a); g.fillRoundedRect(-25, -12, 50, 24, 5);
+    g.fillStyle(color); g.fillRoundedRect(-23, -11, 46, 22, 4);
+    g.fillStyle(0x303d3d); g.fillRoundedRect(-12, -9, 25, 18, 3);
+    g.fillStyle(0x9bada7); g.fillRoundedRect(-10, -8, 21, 16, 2);
+    g.fillStyle(0x252b29); g.fillRect(-18, -14, 9, 4); g.fillRect(10, -14, 9, 4); g.fillRect(-18, 10, 9, 4); g.fillRect(10, 10, 9, 4);
+    g.fillStyle(0xf4dda1); g.fillRect(21, -7, 3, 5); g.fillRect(21, 2, 3, 5);
+    g.fillStyle(0x6b2b27); g.fillRect(-24, -7, 3, 5); g.fillRect(-24, 2, 3, 5);
+    g.lineStyle(1, 0xffffff, .24); g.strokeRoundedRect(-23, -11, 46, 22, 4);
     if (police) {
       g.fillStyle(0xd94a3f); g.fillRect(-8, -20, 7, 3);
       g.fillStyle(0x4c8ed1); g.fillRect(1, -20, 7, 3);
