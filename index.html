@@ -4,30 +4,31 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#101713" />
-    <meta name="description" content="GTA: TOMSK — изометрическая браузерная игра про Томск." />
-    <title>GTA: TOMSK — Сибирский беспредел</title>
+    <meta name="description" content="GTA: TOMSK — изометрическая игра в открытом мире по мотивам реального центра Томска." />
+    <title>GTA: TOMSK — City Map</title>
   </head>
   <body>
     <div id="game"></div>
     <div id="vignette"></div>
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">T</span><div><b>GTA: TOMSK</b><small>СИБИРСКИЙ БЕСПРЕДЕЛ</small></div></div>
-      <div class="top-right"><span class="live-dot"></span><span>BUILD 0.2 · CITY LIFE</span></div>
+      <div class="brand"><span class="brand-mark">T</span><div><b>GTA: TOMSK</b><small>СИБИРСКИЙ ГОРОДСКОЙ ЭКШЕН</small></div></div>
+      <div class="top-right"><span class="live-dot"></span><span>BUILD 0.3 · TOMSK MAP</span></div>
     </header>
     <section class="mission-card">
-      <div class="mission-kicker">ТЕКУЩЕЕ ЗАДАНИЕ <span>ГОРОД ЖИВЁТ</span></div>
+      <div class="mission-kicker">ГОРОД ЖИВЁТ <span>ЦЕНТР ТОМСКА</span></div>
       <strong id="mission-title">Сибирский маршрут</strong>
       <p id="mission-copy">Доберись до жёлтой метки у старого деревянного дома.</p>
     </section>
-    <div class="status-card"><span>₽</span><b id="cash">500</b><i>•</i><span id="wanted">☆☆☆☆☆</span></div>
-    <div class="controls-hint" id="hint">WASD / ← ↑ → ↓ — движение&nbsp;&nbsp; E — действие</div>
-    <div class="mobile-controls" aria-label="Управление">
+    <div class="status-card"><span>₽</span><b id="cash">500</b><i>₽</i><span id="wanted">☆☆☆☆☆</span></div>
+    <div class="controls-hint" id="hint">WASD / стрелки — движение&nbsp;&nbsp; SHIFT — бег&nbsp;&nbsp; E — действие</div>
+    <div class="mobile-controls" aria-label="Игровое управление">
       <div class="dpad">
-        <button data-dir="up" aria-label="Вверх">▲</button>
-        <div><button data-dir="left" aria-label="Влево">◀</button><button data-dir="down" aria-label="Вниз">▼</button><button data-dir="right" aria-label="Вправо">▶</button></div>
+        <button data-dir="up" aria-label="Вверх">↑</button>
+        <div><button data-dir="left" aria-label="Влево">←</button><button data-dir="down" aria-label="Вниз">↓</button><button data-dir="right" aria-label="Вправо">→</button></div>
       </div>
-      <button class="action-button" id="action">E<br><small>ДЕЙСТВИЕ</small></button>
+      <button class="action-button" id="action">E<small>ДЕЙСТВИЕ</small></button>
     </div>
+    <div class="map-credit">Схема центра по открытым картографическим данным · © OpenStreetMap contributors</div>
     <div class="loading" id="loading"><div class="loading-logo">GTA<span>:</span>TOMSK</div><div class="loading-line"></div><p>ЗАГРУЗКА ГОРОДА...</p></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

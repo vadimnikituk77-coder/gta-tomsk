@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { WorldScene } from './scenes/WorldScene';
 import './systems/CityLifePatch';
+import './systems/TomskMapPatch';
 import './style.css';
 
 const game = new Phaser.Game({
@@ -9,15 +10,8 @@ const game = new Phaser.Game({
   backgroundColor: '#18241f',
   width: window.innerWidth,
   height: window.innerHeight,
-  scale: {
-    mode: Phaser.Scale.RESIZE,
-    autoCenter: Phaser.Scale.CENTER_BOTH
-  },
-  render: {
-    antialias: true,
-    pixelArt: false,
-    roundPixels: true
-  },
+  scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
+  render: { antialias: true, pixelArt: false, roundPixels: true },
   scene: [WorldScene]
 });
 
