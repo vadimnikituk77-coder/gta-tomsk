@@ -16,13 +16,13 @@ export class WorldScene extends Phaser.Scene {
   private readonly originX = 64; private readonly originY = 64;
   private readonly missionX = 5.1; private readonly missionY = 4.5;
   private readonly buildings: Building[] = [
-    {x:2,y:2,w:2.3,h:2,name:'ÐÐÐ Ð¡ ÐÐÐÐÐ§ÐÐÐÐÐÐ',wood:true},
-    {x:7.5,y:1.4,w:3,h:2.1,name:'ÐÐÐÐÐÐÐ 24/7',color:0x7d8c77},
-    {x:12.2,y:2.2,w:2.7,h:2.1,name:'ÐÐÐ¢ÐÐ¡ÐÐ ÐÐÐ¡',color:0x9a8064},
-    {x:1.3,y:8.2,w:2.7,h:2.2,name:'ÐÐÐ ÐÐÐ¯ÐÐÐ«Ð Ð¢ÐÐÐ¡Ð',wood:true},
-    {x:5.3,y:11.5,w:3.2,h:2.1,name:'ÐÐÐ ÐÐÐ¡ÐÐÐ¯ Ð£Ð¡ÐÐÐ¬ÐÐ',wood:true},
-    {x:12.3,y:10.6,w:3.1,h:2.4,name:'Ð£ÐÐÐÐÐ Ð¡ÐÐ¢ÐÐ¢',color:0xb3a68a},
-    {x:16.4,y:6.2,w:2.4,h:2.1,name:'ÐÐÐÐÐÐ¬ÐÐ',color:0x8c9782}
+    {x:2,y:2,w:2.3,h:2,name:'ÃÂÃÂÃÂ ÃÂ¡ ÃÂÃÂÃÂÃÂÃÂ§ÃÂÃÂÃÂÃÂÃÂÃÂ',wood:true},
+    {x:7.5,y:1.4,w:3,h:2.1,name:'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂ 24/7',color:0x7d8c77},
+    {x:12.2,y:2.2,w:2.7,h:2.1,name:'ÃÂÃÂÃÂ¢ÃÂÃÂ¡ÃÂÃÂ ÃÂÃÂÃÂ¡',color:0x9a8064},
+    {x:1.3,y:8.2,w:2.7,h:2.2,name:'ÃÂÃÂÃÂ ÃÂÃÂÃÂ¯ÃÂÃÂÃÂ«ÃÂ ÃÂ¢ÃÂÃÂÃÂ¡ÃÂ',wood:true},
+    {x:5.3,y:11.5,w:3.2,h:2.1,name:'ÃÂÃÂÃÂ ÃÂÃÂÃÂ¡ÃÂÃÂÃÂ¯ ÃÂ£ÃÂ¡ÃÂÃÂÃÂ¬ÃÂÃÂ',wood:true},
+    {x:12.3,y:10.6,w:3.1,h:2.4,name:'ÃÂ£ÃÂÃÂÃÂÃÂÃÂ ÃÂ¡ÃÂÃÂ¢ÃÂÃÂ¢',color:0xb3a68a},
+    {x:16.4,y:6.2,w:2.4,h:2.1,name:'ÃÂÃÂÃÂÃÂÃÂÃÂ¬ÃÂÃÂ',color:0x8c9782}
   ];
 
   constructor(){ super('WorldScene'); }
@@ -32,14 +32,14 @@ export class WorldScene extends Phaser.Scene {
     this.drawTown(); this.createCar(); this.createPlayer(); this.marker=this.add.graphics().setDepth(7);
     this.cameras.main.setBounds(0,0,1472,1472);
     this.cameras.main.startFollow(this.actor,true,0.08,0.08);
-    this.cameras.main.setZoom(window.innerWidth<700?0.62:0.9);
+    this.cameras.main.setZoom(window.innerWidth<700?0.82:1.12);
     this.cameras.main.setBackgroundColor('#17231e');
     if(this.input.keyboard) this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,SHIFT') as Record<string,Phaser.Input.Keyboard.Key>;
     else this.keys={};
     this.bindTouchControls();
     this.events.once('destroy',()=>this.held.clear());
     document.getElementById('loading')?.classList.add('hidden');
-    this.scale.on('resize',(size:Phaser.Structs.Size)=>this.cameras.main.setZoom(size.width<700?0.62:0.9));
+    this.scale.on('resize',(size:Phaser.Structs.Size)=>this.cameras.main.setZoom(size.width<700?0.82:1.12));
   }
 
   private iso(x:number,y:number){return{x:this.originX+x*64,y:this.originY+y*64};}
@@ -68,9 +68,9 @@ export class WorldScene extends Phaser.Scene {
     this.world.fillStyle(0x9eaa9b);this.world.fillEllipse(f.x,f.y,72,34);
     this.world.fillStyle(0x477f83);this.world.fillEllipse(f.x,f.y-5,49,23);
     this.world.fillStyle(0xb9c9b8);this.world.fillCircle(f.x,f.y-12,5);
-    this.add.text(f.x,f.y+32,'ÐÐÐÐÐ¡ÐÐÐÐ ÐÐÐ¯',{fontFamily:'Arial',fontSize:'11px',color:'#f4e8c5',fontStyle:'bold',stroke:'#27342b',strokeThickness:3}).setOrigin(.5).setDepth(4);
+    this.add.text(f.x,f.y+32,'ÃÂÃÂÃÂÃÂÃÂ¡ÃÂÃÂÃÂÃÂ ÃÂÃÂÃÂ¯',{fontFamily:'Arial',fontSize:'11px',color:'#f4e8c5',fontStyle:'bold',stroke:'#27342b',strokeThickness:3}).setOrigin(.5).setDepth(4);
     const a=this.iso(10,1.3);
-    this.add.text(a.x+8,a.y-28,'ÐÐ ÐÐ¡ÐÐÐÐ¢ ÐÐÐÐÐÐ',{fontFamily:'Arial',fontSize:'12px',color:'#f1d8a4',fontStyle:'bold',stroke:'#26332b',strokeThickness:3}).setOrigin(.5).setDepth(4);
+    this.add.text(a.x+8,a.y-28,'ÃÂÃÂ ÃÂÃÂ¡ÃÂÃÂÃÂÃÂ¢ ÃÂÃÂÃÂÃÂÃÂÃÂ',{fontFamily:'Arial',fontSize:'12px',color:'#f1d8a4',fontStyle:'bold',stroke:'#26332b',strokeThickness:3}).setOrigin(.5).setDepth(4);
   }
   private drawBuilding(b:Building){
     const p=this.iso(b.x+b.w/2,b.y+b.h/2),rx=b.w*27,ry=b.h*13.5,h=b.wood?58:72;
@@ -99,28 +99,34 @@ export class WorldScene extends Phaser.Scene {
   }
   private createPlayer(){
     const p=this.iso(this.gx,this.gy),g=this.add.graphics();
-    g.fillStyle(0x101713,.38);g.fillEllipse(2,4,22,15);
-    g.fillStyle(0x202725);g.fillEllipse(0,1,16,22);
-    g.fillStyle(0x222a2c);g.fillEllipse(0,2,12,16);
-    g.fillStyle(0xd0a47c);g.fillCircle(0,-7,6);
-    g.fillStyle(0x292c2a);g.fillEllipse(0,-10,11,6);
-    g.fillStyle(0xb5c2b8,.85);g.fillCircle(-2,0,1.3);g.fillCircle(2,0,1.3);
+    g.fillStyle(0x101713,.48); g.fillEllipse(2,7,23,14);
+    g.fillStyle(0x171d1b,1); g.fillEllipse(0,3,17,22);
+    g.fillStyle(0x293f4b,1); g.fillEllipse(0,2,13,17);
+    g.fillStyle(0x425c67,1); g.fillEllipse(-2,0,7,11);
+    g.fillStyle(0x1d2525,1); g.fillEllipse(0,11,12,6);
+    g.fillStyle(0xd8ad86,1); g.fillCircle(0,-9,6.2);
+    g.fillStyle(0x342d27,1); g.fillEllipse(0,-12,12,6);
+    g.fillStyle(0xe1c7a2,.95); g.fillCircle(-2,-9,1.1); g.fillCircle(2,-9,1.1);
+    g.lineStyle(1,0x101715,1); g.strokeEllipse(0,3,17,22);
     this.actor=this.add.container(p.x,p.y,[g]).setDepth(10);
   }
   private createCar(){
     const p=this.iso(this.carX,this.carY),g=this.add.graphics();
-    g.fillStyle(0x101713,.42);g.fillEllipse(0,7,76,34);
-    g.fillStyle(0x171d1a);g.fillRoundedRect(-34,-15,68,30,7);
-    g.fillStyle(0x9b3c32);g.fillRoundedRect(-32,-14,64,28,6);
-    g.fillStyle(0xc15a43);g.fillRoundedRect(13,-11,16,22,4);
-    g.fillStyle(0x303d3d);g.fillRoundedRect(-13,-11,25,22,4);
-    g.fillStyle(0x91aaa5);g.fillRoundedRect(-10,-9,20,18,3);
-    g.fillStyle(0x252a29);g.fillRect(-25,-17,13,5);g.fillRect(13,-17,13,5);g.fillRect(-25,12,13,5);g.fillRect(13,12,13,5);
-    g.fillStyle(0xf3dfa4);g.fillRect(29,-9,4,6);g.fillRect(29,3,4,6);
-    g.fillStyle(0x6e2824);g.fillRect(-33,-9,3,6);g.fillRect(-33,3,3,6);
-    g.lineStyle(1,0xe29a7d,.75);g.strokeRoundedRect(-32,-14,64,28,6);
+    g.fillStyle(0x101713,.48); g.fillEllipse(2,8,78,36);
+    g.fillStyle(0x161b1b,1); g.fillRoundedRect(-35,-16,70,32,8);
+    g.fillStyle(0x9b302b,1); g.fillRoundedRect(-33,-14,66,28,6);
+    g.fillStyle(0xc34c3d,1); g.fillRoundedRect(9,-12,21,24,5);
+    g.fillStyle(0x6f2523,1); g.fillRoundedRect(-30,-12,17,24,4);
+    g.fillStyle(0x252f32,1); g.fillRoundedRect(-12,-12,23,24,4);
+    g.fillStyle(0x91aaa8,1); g.fillRoundedRect(-9,-10,17,20,3);
+    g.fillStyle(0x344348,1); g.fillRect(-8,-1,15,2);
+    g.fillStyle(0x191f20,1); g.fillRect(-26,-18,14,5); g.fillRect(12,-18,14,5); g.fillRect(-26,13,14,5); g.fillRect(12,13,14,5);
+    g.fillStyle(0xf6e3a8,1); g.fillRect(30,-9,4,6); g.fillRect(30,3,4,6);
+    g.fillStyle(0x6e201e,1); g.fillRect(-34,-9,3,6); g.fillRect(-34,3,3,6);
+    g.fillStyle(0xbfc4b7,1); g.fillRect(33,-10,2,20); g.fillRect(-35,-10,2,20);
+    g.lineStyle(1.5,0xe68c73,.95); g.strokeRoundedRect(-33,-14,66,28,6);
     this.car=this.add.container(p.x,p.y,[g]).setDepth(8);
-    this.add.text(p.x,p.y+28,'ÐÐÐ-2109',{fontFamily:'Arial',fontSize:'9px',color:'#f4dfb6',stroke:'#1b241e',strokeThickness:3}).setOrigin(.5).setDepth(9);
+    this.add.text(p.x,p.y+29,'ВАЗ-2109',{fontFamily:'Arial',fontSize:'9px',color:'#f4dfb6',stroke:'#1b241e',strokeThickness:3}).setOrigin(.5).setDepth(9);
   }
   private bindTouchControls(){
     document.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(button=>{
@@ -141,15 +147,15 @@ export class WorldScene extends Phaser.Scene {
   private action(){
     if(!this.inCar&&Math.hypot(this.gx-this.carX,this.gy-this.carY)<1.35){
       this.inCar=true;this.actor.setVisible(false);this.cameras.main.startFollow(this.car,true,.1,.1);
-      this.setMission('ÐÐ Ð Ð£ÐÐÐ!','ÐÐ¾ÐµÐ´Ñ Ð´Ð¾ Ð¶ÑÐ»ÑÐ¾Ð¹ Ð¼ÐµÑÐºÐ¸. ÐÐ°ÑÐ¸Ð½Ð° Ð±ÑÑÑÑÐµÐµ Ð¿ÐµÑÐµÑÐ¾Ð´Ð°.');return;
+      this.setMission('ÃÂÃÂ ÃÂ ÃÂ£ÃÂÃÂÃÂ!','ÃÂÃÂ¾ÃÂµÃÂ´ÃÂ ÃÂ´ÃÂ¾ ÃÂ¶ÃÂÃÂ»ÃÂÃÂ¾ÃÂ¹ ÃÂ¼ÃÂµÃÂÃÂºÃÂ¸. ÃÂÃÂ°ÃÂÃÂ¸ÃÂ½ÃÂ° ÃÂ±ÃÂÃÂÃÂÃÂÃÂµÃÂµ ÃÂ¿ÃÂµÃÂÃÂµÃÂÃÂ¾ÃÂ´ÃÂ°.');return;
     }
     if(this.inCar){
       this.inCar=false;this.gx=this.carX;this.gy=this.carY+.65;
       const p=this.iso(this.gx,this.gy);this.actor.setPosition(p.x,p.y).setVisible(true);
       this.cameras.main.startFollow(this.actor,true,.08,.08);
-      this.setMission('Ð¡Ð¸Ð±Ð¸ÑÑÐºÐ¸Ð¹ Ð¼Ð°ÑÑÑÑÑ','ÐÐ¾Ð±ÐµÑÐ¸ÑÑ Ð´Ð¾ Ð¶ÑÐ»ÑÐ¾Ð¹ Ð¼ÐµÑÐºÐ¸ Ñ ÑÑÐ°ÑÐ¾Ð³Ð¾ Ð´ÐµÑÐµÐ²ÑÐ½Ð½Ð¾Ð³Ð¾ Ð´Ð¾Ð¼Ð°.');return;
+      this.setMission('ÃÂ¡ÃÂ¸ÃÂ±ÃÂ¸ÃÂÃÂÃÂºÃÂ¸ÃÂ¹ ÃÂ¼ÃÂ°ÃÂÃÂÃÂÃÂÃÂ','ÃÂÃÂ¾ÃÂ±ÃÂµÃÂÃÂ¸ÃÂÃÂ ÃÂ´ÃÂ¾ ÃÂ¶ÃÂÃÂ»ÃÂÃÂ¾ÃÂ¹ ÃÂ¼ÃÂµÃÂÃÂºÃÂ¸ ÃÂ ÃÂÃÂÃÂ°ÃÂÃÂ¾ÃÂ³ÃÂ¾ ÃÂ´ÃÂµÃÂÃÂµÃÂ²ÃÂÃÂ½ÃÂ½ÃÂ¾ÃÂ³ÃÂ¾ ÃÂ´ÃÂ¾ÃÂ¼ÃÂ°.');return;
     }
-    if(this.missionDone){this.cash+=200;this.updateHud();this.setMission('ÐÐ°Ð´Ð°Ð½Ð¸Ðµ Ð²ÑÐ¿Ð¾Ð»Ð½ÐµÐ½Ð¾','Ð¢Ñ Ð½Ð° ÑÐ°Ð¹Ð¾Ð½Ðµ. ÐÑÑÐ»ÐµÐ´ÑÐ¹ Ð³Ð¾ÑÐ¾Ð´ Ð¸ Ð½Ð°Ð¹Ð´Ð¸ Ð¼Ð°ÑÐ¸Ð½Ñ.');}
+    if(this.missionDone){this.cash+=200;this.updateHud();this.setMission('ÃÂÃÂ°ÃÂ´ÃÂ°ÃÂ½ÃÂ¸ÃÂµ ÃÂ²ÃÂÃÂ¿ÃÂ¾ÃÂ»ÃÂ½ÃÂµÃÂ½ÃÂ¾','ÃÂ¢ÃÂ ÃÂ½ÃÂ° ÃÂÃÂ°ÃÂ¹ÃÂ¾ÃÂ½ÃÂµ. ÃÂÃÂÃÂÃÂ»ÃÂµÃÂ´ÃÂÃÂ¹ ÃÂ³ÃÂ¾ÃÂÃÂ¾ÃÂ´ ÃÂ¸ ÃÂ½ÃÂ°ÃÂ¹ÃÂ´ÃÂ¸ ÃÂ¼ÃÂ°ÃÂÃÂ¸ÃÂ½ÃÂ.');}
   }
   private blocked(x:number,y:number){
     return this.buildings.some(b=>x>b.x-.35&&x<b.x+b.w+.35&&y>b.y-.35&&y<b.y+b.h+.35);
@@ -163,8 +169,8 @@ export class WorldScene extends Phaser.Scene {
     const velocity=this.inCar?0.095:(sprint?0.052:0.034);
     const nx=this.gx+dx*velocity*dt,ny=this.gy+dy*velocity*dt;
     if(dx||dy){if(!this.blocked(nx,this.gy))this.gx=Phaser.Math.Clamp(nx,.3,20.7);if(!this.blocked(this.gx,ny))this.gy=Phaser.Math.Clamp(ny,.3,20.7);}
-    if(this.inCar){this.carX=this.gx;this.carY=this.gy;const p=this.iso(this.carX,this.carY);this.car.setPosition(p.x,p.y);}
-    else{const p=this.iso(this.gx,this.gy);this.actor.setPosition(p.x,p.y);}
+    if(this.inCar){this.carX=this.gx;this.carY=this.gy;const p=this.iso(this.carX,this.carY);this.car.setPosition(p.x,p.y);if(dx||dy)this.car.setRotation(Math.atan2(dy,dx));}
+    else{const p=this.iso(this.gx,this.gy);this.actor.setPosition(p.x,p.y);if(dx||dy)this.actor.setRotation(Math.atan2(dy,dx)+Math.PI/2);}
     if(this.input.keyboard?.checkDown(this.keys['E'],250)||this.input.keyboard?.checkDown(this.keys['SPACE'],250))this.action();
     this.pulse+=dt*.08;this.marker.clear();
     if(!this.missionDone){
@@ -174,7 +180,7 @@ export class WorldScene extends Phaser.Scene {
       this.marker.fillStyle(0xffe6a3);this.marker.fillTriangle(m.x,m.y-36,m.x-6,m.y-25,m.x+6,m.y-25);
       if(Math.hypot(this.gx-this.missionX,this.gy-this.missionY)<.8){
         this.missionDone=true;this.cash+=200;this.updateHud();
-        this.setMission('ÐÐÐÐÐÐÐ ÐÐ«ÐÐÐÐÐÐÐ â','ÐÐ¾Ð»ÑÑÐµÐ½Ð¾ â½200. Ð¡Ð°Ð´Ð¸ÑÑ Ð² ÐºÑÐ°ÑÐ½ÑÑ Ð´ÐµÐ²ÑÑÐºÑ Ð¸ Ð¸ÑÑÐ»ÐµÐ´ÑÐ¹ Ð³Ð¾ÑÐ¾Ð´.');
+        this.setMission('ÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ÃÂÃÂ«ÃÂÃÂÃÂÃÂÃÂÃÂÃÂ Ã¢ÂÂ','ÃÂÃÂ¾ÃÂ»ÃÂÃÂÃÂµÃÂ½ÃÂ¾ Ã¢ÂÂ½200. ÃÂ¡ÃÂ°ÃÂ´ÃÂ¸ÃÂÃÂ ÃÂ² ÃÂºÃÂÃÂ°ÃÂÃÂ½ÃÂÃÂ ÃÂ´ÃÂµÃÂ²ÃÂÃÂÃÂºÃÂ ÃÂ¸ ÃÂ¸ÃÂÃÂÃÂ»ÃÂµÃÂ´ÃÂÃÂ¹ ÃÂ³ÃÂ¾ÃÂÃÂ¾ÃÂ´.');
         this.marker.clear();
       }
     }

@@ -72,18 +72,21 @@ export class CityLife {
   private renderWanted() {
     const element = document.getElementById('wanted');
     if (element) {
-      element.textContent = 'â'.repeat(this.wanted) + 'â'.repeat(5 - this.wanted);
+      element.textContent = 'Ã¢ÂÂ'.repeat(this.wanted) + 'Ã¢ÂÂ'.repeat(5 - this.wanted);
       element.style.color = this.wanted ? '#f0b94f' : '#9da99a';
     }
   }
 
   private makePedestrian(color: number) {
-    const g = this.scene.add.graphics();
-    g.fillStyle(0x101713, 0.28); g.fillEllipse(0, 12, 17, 8);
-    g.fillStyle(color); g.fillRoundedRect(-5, -2, 10, 15, 3);
-    g.fillStyle(0xd0a47c); g.fillCircle(0, -8, 5);
-    g.fillStyle(0x34302a); g.fillRect(-5, -13, 10, 4);
-    return this.scene.add.container(0, 0, [g]);
+    const g=this.scene.add.graphics();
+    g.fillStyle(0x101713,.48); g.fillEllipse(2,7,20,12);
+    g.fillStyle(0x171e1d,1); g.fillEllipse(0,2,15,20);
+    g.fillStyle(color,1); g.fillEllipse(0,1,11,15);
+    g.fillStyle(0xd7ae87,1); g.fillCircle(0,-8,5.5);
+    g.fillStyle(0x302b26,1); g.fillEllipse(0,-11,11,5);
+    g.fillStyle(0xe6c9a2,.9); g.fillCircle(-1.7,-8,1); g.fillCircle(1.7,-8,1);
+    g.lineStyle(1,0x111918,.95); g.strokeEllipse(0,2,15,20);
+    return this.scene.add.container(0,0,[g]);
   }
 
   private spawnPedestrians() {
@@ -104,22 +107,25 @@ export class CityLife {
   }
 
   private makeCar(color: number, police = false) {
-    const g = this.scene.add.graphics();
-    g.fillStyle(0x101713, 0.42); g.fillEllipse(1, 7, 57, 27);
-    g.fillStyle(0x171d1a); g.fillRoundedRect(-25, -12, 50, 24, 5);
-    g.fillStyle(color); g.fillRoundedRect(-23, -11, 46, 22, 4);
-    g.fillStyle(0x303d3d); g.fillRoundedRect(-12, -9, 25, 18, 3);
-    g.fillStyle(0x9bada7); g.fillRoundedRect(-10, -8, 21, 16, 2);
-    g.fillStyle(0x252b29); g.fillRect(-18, -14, 9, 4); g.fillRect(10, -14, 9, 4); g.fillRect(-18, 10, 9, 4); g.fillRect(10, 10, 9, 4);
-    g.fillStyle(0xf4dda1); g.fillRect(21, -7, 3, 5); g.fillRect(21, 2, 3, 5);
-    g.fillStyle(0x6b2b27); g.fillRect(-24, -7, 3, 5); g.fillRect(-24, 2, 3, 5);
-    g.lineStyle(1, 0xffffff, .24); g.strokeRoundedRect(-23, -11, 46, 22, 4);
-    if (police) {
-      g.fillStyle(0xd94a3f); g.fillRect(-8, -20, 7, 3);
-      g.fillStyle(0x4c8ed1); g.fillRect(1, -20, 7, 3);
-      g.fillStyle(0x303b49); g.fillRect(-22, -4, 44, 5);
+    const g=this.scene.add.graphics();
+    g.fillStyle(0x101713,.5); g.fillEllipse(2,7,58,29);
+    g.fillStyle(0x151b1b,1); g.fillRoundedRect(-25,-13,50,26,6);
+    g.fillStyle(color,1); g.fillRoundedRect(-23,-11,46,22,4);
+    g.fillStyle(0x293538,1); g.fillRoundedRect(-12,-9,25,18,3);
+    g.fillStyle(0x9eb7b2,1); g.fillRoundedRect(-9,-8,18,16,2);
+    g.fillStyle(0x34464a,1); g.fillRect(-8,-1,16,2);
+    g.fillStyle(0x202728,1); g.fillRect(-18,-15,9,4); g.fillRect(10,-15,9,4); g.fillRect(-18,11,9,4); g.fillRect(10,11,9,4);
+    g.fillStyle(0xf4dfa0,1); g.fillRect(21,-7,3,5); g.fillRect(21,2,3,5);
+    g.fillStyle(0x722d29,1); g.fillRect(-24,-7,3,5); g.fillRect(-24,2,3,5);
+    g.fillStyle(0x252d2d,1); g.fillRect(23,-9,2,18); g.fillRect(-25,-9,2,18);
+    g.lineStyle(1.4,0xffffff,.38); g.strokeRoundedRect(-23,-11,46,22,4);
+    if(police) {
+      g.fillStyle(0xd94a3f,1); g.fillRoundedRect(-8,-19,7,5,1);
+      g.fillStyle(0x4c8ed1,1); g.fillRoundedRect(1,-19,7,5,1);
+      g.fillStyle(0xe5e8e4,1); g.fillRect(-22,-3,44,5);
+      g.fillStyle(0x28333b,1); g.fillRect(-21,-2,42,3);
     }
-    return this.scene.add.container(0, 0, [g]);
+    return this.scene.add.container(0,0,[g]);
   }
 
   private spawnTraffic() {
@@ -166,6 +172,7 @@ export class CityLife {
         ped.y += (dy / d) * ped.speed * dt;
       }
       this.place(ped.sprite, ped.x, ped.y, 11);
+      if(d>0.08) ped.sprite.setRotation(Math.atan2(dy,dx)+Math.PI/2);
       ped.sprite.y += Math.sin(this.pulse * 0.12 + ped.x) * 0.12;
     });
   }
