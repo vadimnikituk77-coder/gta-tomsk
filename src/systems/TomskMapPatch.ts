@@ -1,107 +1,128 @@
 import { WorldScene } from '../scenes/WorldScene';
 
-// BUILD 0.3: stylised, geographically-informed central Tomsk street layout.
-// Street names and landmark placement are based on the real city-centre map.
+// BUILD 0.4 — actual OSM way geometry projected into the isometric game grid.
 const proto = WorldScene.prototype as any;
 const originalCreate = proto.create;
+const originalPreload = proto.preload;
+
+proto.preload = function (this: any) {
+  if (originalPreload) originalPreload.call(this);
+  this.load.json('tomsk-osm-map', `${import.meta.env.BASE_URL}tomsk-map.json`);
+};
 
 proto.drawTown = function (this: any) {
   const s = this;
   const g = s.world;
+  const features = s.osmData?.features ?? [];
   g.clear();
-  // Continuous ground plane, with subtle block variation.
   for (let y = 0; y < 21; y++) {
     for (let x = 0; x < 21; x++) {
-      const green = ((x * 7 + y * 11) % 5 === 0) ? 0x5c6b55 : 0x53634f;
-      s.diamond(x, y, 54, 27, green);
+      s.diamond(x, y, 54, 27, ((x * 7 + y * 11) % 5 === 0) ? 0x59684f : 0x53624d);
     }
   }
-  const path = (points: number[][], width: number, color: number, alpha = 1) => {
+  const screen = (coords: number[][]) => coords.map(([x, y]: number[]) => s.iso(x, y));
+  const stroke = (coords: number[][], width: number, color: number, alpha = 1) => {
+    if (coords.length < 2) return;
+    const p = screen(coords);
     g.lineStyle(width, color, alpha);
     g.beginPath();
-    points.forEach((v: number[], i: number) => {
-      const p = s.iso(v[0], v[1]);
-      if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y);
-    });
+    p.forEach((v: any, i: number) => i ? g.lineTo(v.x, v.y) : g.moveTo(v.x, v.y));
     g.strokePath();
   };
-  const road = (points: number[][], major = false) => {
-    path(points, major ? 54 : 42, 0x858477, 1);
-    path(points, major ? 40 : 30, major ? 0x343b3c : 0x3b4140, 1);
-  };
 
-  // Tom River on the western edge and the Ushayka across the northern district.
-  path([[0.2,0],[0.8,3],[0.45,7],[1.0,11],[0.55,15],[1.15,21]], 104, 0x38545a, 1);
-  path([[0.2,0],[0.8,3],[0.45,7],[1.0,11],[0.55,15],[1.15,21]], 86, 0x47757a, 1);
-  path([[0,2.1],[4,1.8],[8,2.2],[12,1.8],[16,2.3],[21,1.9]], 72, 0x38545a, 1);
-  path([[0,2.1],[4,1.8],[8,2.2],[12,1.8],[16,2.3],[21,1.9]], 56, 0x47757a, 1);
-
-  // Main avenues and cross streets; the grid is deliberately irregular rather than a square tile map.
-  road([[6.7,2.3],[6.9,6],[7.2,10],[7.0,14],[7.5,18.5]], true); // Gagarina / western spine
-  road([[10.4,2.2],[10.2,6],[10.5,10],[10.1,14],[10.4,19.5]], true); // Lenin Avenue
-  road([[14.0,2.3],[13.7,6],[13.9,10],[13.5,14],[13.8,19]], false); // Sovetskaya side
-  road([[2.0,5.2],[6,5.0],[10,5.4],[14,5.1],[19.8,5.4]], false);
-  road([[1.7,8.8],[6,8.5],[10,8.9],[14,8.6],[20,9.0]], true);
-  road([[2.0,12.4],[6,12.0],[10,12.5],[14,12.1],[19.7,12.6]], false);
-  road([[2.1,16.1],[6,15.7],[10,16.2],[14,15.8],[19.5,16.3]], false);
-  road([[3.0,19.0],[7,18.6],[11,19.1],[15,18.8],[19.5,19.2]], false);
-  // Historic lanes around Voskresenskaya Hill.
-  road([[2.0,3.8],[4.2,4.2],[5.3,6.1],[4.6,8.1]], false);
-  road([[3.0,9.7],[4.7,10.2],[5.4,12.2],[4.7,14.4]], false);
-
-  // Dashed centre markings on the main avenue and the busiest cross street.
-  g.lineStyle(2, 0xd5c69a, 0.85);
-  for (let y = 2.8; y < 19; y += 1.15) {
-    const a = s.iso(10.3, y), b = s.iso(10.3, y + 0.48);
-    g.lineBetween(a.x, a.y, b.x, b.y);
-  }
-  for (let x = 2.2; x < 19; x += 1.15) {
-    const a = s.iso(x, 8.75), b = s.iso(x + 0.48, 8.75);
-    g.lineBetween(a.x, a.y, b.x, b.y);
+  // Green spaces and mapped water features.
+  for (const f of features) {
+    if (f.t !== 'g' && f.t !== 'w') continue;
+    const p = screen(f.c);
+    const closed = f.c.length > 3 && Math.hypot(f.c[0][0] - f.c[f.c.length - 1][0], f.c[0][1] - f.c[f.c.length - 1][1]) < 0.03;
+    if (f.t === 'w') {
+      stroke(f.c, f.k === 'river' ? 28 : 10, f.k === 'river' ? 0x426e78 : 0x527f82, 0.96);
+    } else if (closed) {
+      s.polygon(p, f.k === 'forest' || f.k === 'wood' ? 0x405b40 : f.k === 'pitch' ? 0x66745c : 0x68765b);
+    } else {
+      stroke(f.c, 8, 0x607352, 0.9);
+    }
   }
 
-  // Novosobornaya Square and the University Grove.
-  const square = s.iso(8.35, 8.75);
-  g.fillStyle(0x78816f, 0.95); g.fillEllipse(square.x, square.y, 178, 100);
-  g.fillStyle(0x87927a, 1); g.fillEllipse(square.x, square.y, 140, 72);
-  g.fillStyle(0x477f83, 1); g.fillEllipse(square.x + 3, square.y - 5, 48, 22);
-  g.fillStyle(0xb9c9b8, 1); g.fillCircle(square.x + 3, square.y - 15, 5);
-  const grove = s.iso(15.7, 18.0);
-  g.fillStyle(0x405d43, 0.95); g.fillEllipse(grove.x, grove.y, 210, 125);
-  g.fillStyle(0x54704b, 0.6); g.fillEllipse(grove.x, grove.y, 176, 92);
+  // Actual OpenStreetMap road centre-lines with a casing and asphalt surface.
+  for (const f of features) {
+    if (f.t !== 'r') continue;
+    const major = f.r >= 3;
+    const secondary = f.r === 2;
+    const casing = major ? 43 : secondary ? 32 : 23;
+    const asphalt = major ? 34 : secondary ? 25 : 17;
+    stroke(f.c, casing, major ? 0x9a9585 : 0x827f72, 1);
+    stroke(f.c, asphalt, major ? 0x363c3b : 0x3e4440, 1);
+  }
 
-  // Trees and green courtyards, placed around the actual street blocks.
-  [[3,6],[5,7],[8,6],[9,10],[12,7],[15,7],[16,10],[6,14],[8,14],[12,14],[15,16],[17,17],[18,13],[4,17],[2,11],[18,5]].forEach(([x,y]: number[]) => s.drawTree(x,y));
+  // Mapped building footprints, lightly extruded for the GTA 2 isometric look.
+  const buildings = features.filter((f: any) => f.t === 'b').sort((a: any, b: any) => {
+    const centre = (f: any) => f.c.reduce((v: number, p: number[]) => v + p[0] + p[1], 0) / f.c.length;
+    return centre(a) - centre(b);
+  });
+  buildings.forEach((f: any, i: number) => {
+    const p = screen(f.c);
+    if (p.length < 4) return;
+    const area = Math.abs(f.c.reduce((sum: number, v: number[], j: number) => {
+      const n = f.c[(j + 1) % f.c.length]; return sum + v[0] * n[1] - n[0] * v[1];
+    }, 0)) / 2;
+    const levels = Math.max(1, Math.min(5, Number(f.h) || 1));
+    const lift = Math.min(36, 9 + levels * 3 + Math.min(8, area * 5));
+    const wood = ['house', 'detached', 'semidetached_house', 'residential'].includes(f.b) || /дерев|усадьб/i.test(f.n || '');
+    const roof = wood ? (i % 3 === 0 ? 0x704b36 : 0x855b3e) : [0x68716a, 0x8c8778, 0x777d78, 0x9b927e][i % 4];
+    const wall = wood ? 0x986947 : 0xa59c85;
+    // Draw only the southernmost footprint edge as a visible wall face.
+    let edge = 0, maxY = -Infinity;
+    for (let j = 0; j < p.length - 1; j++) {
+      const midY = (p[j].y + p[j + 1].y) / 2;
+      if (midY > maxY) { maxY = midY; edge = j; }
+    }
+    const a = p[edge], b = p[edge + 1];
+    s.polygon([a, b, {x:b.x,y:b.y+lift}, {x:a.x,y:a.y+lift}], wood ? 0x654832 : 0x777365);
+    s.polygon(p, roof);
+    g.lineStyle(1, wood ? 0xc49a6a : 0xc0b89f, 0.65);
+    g.beginPath(); p.forEach((v: any, j: number) => j ? g.lineTo(v.x,v.y) : g.moveTo(v.x,v.y)); g.closePath(); g.strokePath();
+  });
 
-  // Landmark/building footprints, ordered by their map position.
-  [...s.buildings].sort((a: any,b: any) => a.x+a.y-b.x-b.y).forEach((b: any) => s.drawBuilding(b));
-
+  // Recognisable Tomsk landmarks, positioned by their real coordinates.
   const label = (x: number, y: number, text: string, size = 10) => {
-    const p = s.iso(x,y);
+    const p = s.iso(x, y);
     s.add.text(p.x, p.y, text, { fontFamily: 'Arial', fontSize: `${size}px`, color: '#f4e8c5', fontStyle: 'bold', stroke: '#26332b', strokeThickness: 3, align: 'center' }).setOrigin(0.5).setDepth(5);
   };
-  label(8.35, 8.7, 'НОВО-СОБОРНАЯ ПЛОЩАДЬ', 10);
-  label(10.2, 3.2, 'ПРОСПЕКТ ЛЕНИНА', 11);
-  label(13.9, 5.7, 'СОВЕТСКАЯ', 9);
-  label(4.0, 5.7, 'ВОСКРЕСЕНСКАЯ ГОРА', 9);
-  label(15.7, 18.0, 'УНИВЕРСИТЕТСКАЯ РОЩА', 9);
-  label(1.7, 14.0, 'НАБЕРЕЖНАЯ ТОМИ', 9);
+  label(7.0, 14.7, 'НОВО-СОБОРНАЯ ПЛОЩАДЬ', 10);
+  label(5.6, 17.1, 'ГЛАВНЫЙ КОРПУС ТГУ', 10);
+  label(8.3, 4.2, 'ВОСКРЕСЕНСКАЯ ГОРА', 10);
+  const wantedNames = ['проспект Ленина', 'проспект Кирова', 'проспект Фрунзе', 'улица Гагарина', 'Сибирская улица', 'улица Советская', 'набережная реки Ушайки'];
+  const seen = new Set<string>();
+  for (const name of wantedNames) {
+    const f = features.find((v: any) => v.t === 'r' && v.n === name && !seen.has(name));
+    if (!f) continue;
+    seen.add(name);
+    const mid = f.c[Math.floor(f.c.length / 2)];
+    label(mid[0], mid[1], name.toUpperCase(), 8);
+  }
 };
 
 proto.create = function (this: any, ...args: unknown[]) {
   const s = this as any;
-  s.gx = 8.2; s.gy = 8.4;
-  s.carX = 9.6; s.carY = 7.4;
-  s.missionX = 4.7; s.missionY = 13.4;
-  s.buildings = [
-    {x:3.0,y:2.5,w:2.0,h:1.8,name:'МУЗЕЙ ИСТОРИИ ТОМСКА',color:0xb5aa91},
-    {x:3.0,y:10.8,w:2.0,h:2.0,name:'ДЕРЕВЯННЫЙ ТОМСК',wood:true},
-    {x:5.0,y:13.6,w:2.5,h:1.8,name:'СТАРАЯ УСАДЬБА',wood:true},
-    {x:8.0,y:3.0,w:2.2,h:1.8,name:'ГОРОДСКОЙ САД',color:0x71836b},
-    {x:11.2,y:14.8,w:3.0,h:2.0,name:'ГЛАВНЫЙ КОРПУС ТГУ',color:0xc2b99e},
-    {x:15.0,y:4.2,w:2.5,h:2.0,name:'ЦЕНТРАЛЬНЫЙ РЫНОК',color:0x9a8064},
-    {x:15.5,y:11.5,w:2.5,h:2.0,name:'ГОРОДСКОЙ КВАРТАЛ',color:0x8c9782},
-    {x:7.8,y:17.2,w:2.2,h:1.7,name:'КОРПУС УНИВЕРСИТЕТА',color:0xb3a68a}
-  ];
+  s.osmData = s.cache.json.get('tomsk-osm-map');
+  s.gx = 7.0; s.gy = 14.4;
+  s.carX = 8.4; s.carY = 13.4;
+  s.missionX = 9.0; s.missionY = 5.2;
+  s.buildings = [];
   originalCreate.apply(this, args);
+};
+
+proto.blocked = function (this: any, x: number, y: number) {
+  const features = this.osmData?.features ?? [];
+  for (const f of features) {
+    if (f.t !== 'b' || f.c.length < 4) continue;
+    let inside = false;
+    for (let i = 0, j = f.c.length - 1; i < f.c.length; j = i++) {
+      const xi = f.c[i][0], yi = f.c[i][1], xj = f.c[j][0], yj = f.c[j][1];
+      if (((yi > y) !== (yj > y)) && x < (xj - xi) * (y - yi) / ((yj - yi) || 0.000001) + xi) inside = !inside;
+    }
+    if (inside) return true;
+  }
+  return false;
 };
