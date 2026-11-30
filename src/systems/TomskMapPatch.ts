@@ -7,7 +7,7 @@ const originalPreload = proto.preload;
 
 proto.preload = function (this: any) {
   if (originalPreload) originalPreload.call(this);
-  this.load.json('tomsk-osm-map', `${import.meta.env.BASE_URL}tomsk-map.json`);
+  this.load.json('tomsk-osm-map', '/gta-tomsk/tomsk-map.json');
 };
 
 proto.drawTown = function (this: any) {
