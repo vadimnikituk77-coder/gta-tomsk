@@ -15,6 +15,14 @@ export class MissionSystem {
   get total(): number { return this.missions.length; }
   get completedCount(): number { return this.completed.size; }
   get progressLabel(): string { return `${Math.min(this.index + 1, this.total)}/${this.total}`; }
+  snapshot(): { index: number; completed: string[] } { return { index: this.index, completed: [...this.completed] }; }
+  restore(snapshot: { index: number; completed: string[] }): void {
+    if (!snapshot || !Number.isInteger(snapshot.index) || snapshot.index < 0 || snapshot.index > this.missions.length || !Array.isArray(snapshot.completed)) return;
+    const valid = new Set(this.missions.map(m => m.id));
+    this.completed.clear();
+    for (const id of snapshot.completed) if (valid.has(id)) this.completed.add(id);
+    this.index = Math.min(snapshot.index, this.missions.length);
+  }
   update(context: MissionContext): MissionCompletion | null {
     const mission = this.active;
     if (!mission || mission.kind === 'interact') return null;
