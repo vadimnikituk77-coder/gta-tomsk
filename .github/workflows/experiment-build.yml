@@ -1,0 +1,21 @@
+name: GTA TOMSK experiment build
+on:
+  push:
+    branches: [experiment/gta2-browser-port]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gta-tomsk-experiment-dist
+          path: dist/
+          retention-days: 7
