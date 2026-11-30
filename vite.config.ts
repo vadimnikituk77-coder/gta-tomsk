@@ -1,6 +1,4 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
-  base: '/gta-tomsk/',
-  build: { target: 'es2022', sourcemap: true }
-});
+// The game is hosted as its own browser site at the domain root.
+export default defineConfig({ base: '/' });

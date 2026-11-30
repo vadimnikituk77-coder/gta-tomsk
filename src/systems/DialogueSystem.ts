@@ -5,7 +5,8 @@ type RenderedNpc = DialogueNpc & { body: Phaser.GameObjects.Container; ring: Pha
 
 const NPCS: DialogueNpc[] = [
   { id: 'story-04-contact', x: 10.2, y: 1.8, name: 'НЕЗНАКОМЕЦ', color: 0x9b6248, lines: ['Ты всё-таки добрался. В центре сейчас каждый ищет свой маршрут.', 'Есть дело: сначала научись замечать людей, а не только жёлтые метки. Возвращайся к машине — поговорим позже.'] },
-  { id: 'brand-demo-cafe-sever', x: 12, y: 8, name: 'КОФЕЙНЯ «СЕВЕР» · ДЕМО', color: 0x687a53, lines: ['Привет! Для тебя оставили заказ. Это демонстрационная точка — название кофейни вымышленное.', 'Заказ оформлен. Спасибо, что заглянул! Эта точка показывает, как в игре может работать согласованная интеграция местного бренда.'] }
+  { id: 'brand-demo-cafe-sever', x: 12, y: 8, name: 'КОФЕЙНЯ «СЕВЕР» · ДЕМО', color: 0x687a53, lines: ['Привет! Для тебя подготовили заказ. Кофейня и бренд в этой версии вымышлены — это демонстрация будущей партнёрской миссии.', 'Забирай пакет. Получатель ждёт в соседнем районе. Доедешь — поговори с ним ещё раз.'] },
+  { id: 'brand-demo-delivery-handoff', x: 14.3, y: 11.8, name: 'ПОЛУЧАТЕЛЬ', color: 0x536d85, lines: ['Это мне? Отлично, как раз вовремя. Дорога сегодня свободная — быстро управился.', 'Заказ доставлен! Ты выполнил всю цепочку. Возвращайся в город — дальше будут новые истории.'] }
 ];
 
 /** Lightweight NPC and dialogue layer; partner locations are fictional until licensed. */
@@ -63,11 +64,12 @@ export class DialogueSystem {
     const id = this.active.id; this.active = undefined; this.panel.classList.add('hidden'); this.onComplete(id);
   }
 
-  update(time: number) {
+  update(time: number, activeMissionId?: string) {
     this.npcs.forEach(npc => {
       const pulse = 1 + Math.sin(time / 230 + npc.x) * 0.12;
-      npc.ring.clear(); npc.ring.lineStyle(2, 0xffd66e, 0.72); npc.ring.strokeCircle(npc.x * 64, npc.y * 64, 17 * pulse);
-      npc.tag.setY(npc.y * 64 - 34 + Math.sin(time / 260 + npc.y) * 2);
+      const active = npc.id === activeMissionId;
+      npc.ring.clear(); if (active) { npc.ring.lineStyle(2, 0xffd66e, 0.82); npc.ring.strokeCircle(npc.x * 64, npc.y * 64, 17 * pulse); }
+      npc.tag.setVisible(active); npc.tag.setY(npc.y * 64 - 34 + Math.sin(time / 260 + npc.y) * 2);
     });
   }
 
