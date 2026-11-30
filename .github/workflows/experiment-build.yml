@@ -18,7 +18,7 @@ jobs:
       - name: Build layered directional road network
         run: python3 tools/build_tomsk_road_graph.py --source public/tomsk-roads-osm.json
       - name: Build native GTA2 GMP with traffic arrows
-        run: python3 tools/osm_to_gta2_gmp.py
+        run: python3 tools/osm_to_gta2_gmp.py --road-network prototype/tomsk-road-network.json
       - name: Upload map conversion data
         uses: actions/upload-artifact@v4
         with:
