@@ -1,6 +1,6 @@
 import { WorldScene } from '../scenes/WorldScene';
 
-// BUILD 0.4 — actual OSM way geometry projected into the isometric game grid.
+// BUILD 0.4 â actual OSM way geometry projected into the isometric game grid.
 const proto = WorldScene.prototype as any;
 const originalCreate = proto.create;
 const originalPreload = proto.preload;
@@ -67,21 +67,22 @@ proto.drawTown = function (this: any) {
       const n = f.c[(j + 1) % f.c.length]; return sum + v[0] * n[1] - n[0] * v[1];
     }, 0)) / 2;
     const levels = Math.max(1, Math.min(5, Number(f.h) || 1));
-    const lift = Math.min(36, 9 + levels * 3 + Math.min(8, area * 5));
-    const wood = ['house', 'detached', 'semidetached_house', 'residential'].includes(f.b) || /дерев|усадьб/i.test(f.n || '');
+
+    const wood = ['house', 'detached', 'semidetached_house', 'residential'].includes(f.b) || /Ð´ÐµÑÐµÐ²|ÑÑÐ°Ð´ÑÐ±/i.test(f.n || '');
     const roof = wood ? (i % 3 === 0 ? 0x704b36 : 0x855b3e) : [0x68716a, 0x8c8778, 0x777d78, 0x9b927e][i % 4];
     const wall = wood ? 0x986947 : 0xa59c85;
-    // Draw only the southernmost footprint edge as a visible wall face.
-    let edge = 0, maxY = -Infinity;
-    for (let j = 0; j < p.length - 1; j++) {
-      const midY = (p[j].y + p[j + 1].y) / 2;
-      if (midY > maxY) { maxY = midY; edge = j; }
-    }
-    const a = p[edge], b = p[edge + 1];
-    s.polygon([a, b, {x:b.x,y:b.y+lift}, {x:a.x,y:a.y+lift}], wood ? 0x654832 : 0x777365);
+    // GTA 2-style overhead rooftops: flat readable footprints, no isometric wall extrusion.
     s.polygon(p, roof);
-    g.lineStyle(1, wood ? 0xc49a6a : 0xc0b89f, 0.65);
+    g.lineStyle(1.5, wood ? 0xc49a6a : 0xbeb69f, 0.85);
     g.beginPath(); p.forEach((v: any, j: number) => j ? g.lineTo(v.x,v.y) : g.moveTo(v.x,v.y)); g.closePath(); g.strokePath();
+    if (area > 0.16) {
+      const cx = p.reduce((v: number, q: any) => v + q.x, 0) / p.length;
+      const cy = p.reduce((v: number, q: any) => v + q.y, 0) / p.length;
+      g.fillStyle(wood ? 0x4d3427 : 0x555b56, 0.9);
+      g.fillRect(cx - 8, cy - 6, 16, 12);
+      g.lineStyle(1, wood ? 0xd0a16c : 0x9ca49a, 0.8);
+      g.strokeRect(cx - 8, cy - 6, 16, 12);
+    }
   });
 
   // Recognisable Tomsk landmarks, positioned by their real coordinates.
@@ -89,10 +90,10 @@ proto.drawTown = function (this: any) {
     const p = s.iso(x, y);
     s.add.text(p.x, p.y, text, { fontFamily: 'Arial', fontSize: `${size}px`, color: '#f4e8c5', fontStyle: 'bold', stroke: '#26332b', strokeThickness: 3, align: 'center' }).setOrigin(0.5).setDepth(5);
   };
-  label(7.0, 14.7, 'НОВО-СОБОРНАЯ ПЛОЩАДЬ', 10);
-  label(5.6, 17.1, 'ГЛАВНЫЙ КОРПУС ТГУ', 10);
-  label(8.3, 4.2, 'ВОСКРЕСЕНСКАЯ ГОРА', 10);
-  const wantedNames = ['проспект Ленина', 'проспект Кирова', 'проспект Фрунзе', 'улица Гагарина', 'Сибирская улица', 'улица Советская', 'набережная реки Ушайки'];
+  label(7.0, 14.7, 'ÐÐÐÐ-Ð¡ÐÐÐÐ ÐÐÐ¯ ÐÐÐÐ©ÐÐÐ¬', 10);
+  label(5.6, 17.1, 'ÐÐÐÐÐÐ«Ð ÐÐÐ ÐÐ£Ð¡ Ð¢ÐÐ£', 10);
+  label(8.3, 4.2, 'ÐÐÐ¡ÐÐ ÐÐ¡ÐÐÐ¡ÐÐÐ¯ ÐÐÐ Ð', 10);
+  const wantedNames = ['Ð¿ÑÐ¾ÑÐ¿ÐµÐºÑ ÐÐµÐ½Ð¸Ð½Ð°', 'Ð¿ÑÐ¾ÑÐ¿ÐµÐºÑ ÐÐ¸ÑÐ¾Ð²Ð°', 'Ð¿ÑÐ¾ÑÐ¿ÐµÐºÑ Ð¤ÑÑÐ½Ð·Ðµ', 'ÑÐ»Ð¸ÑÐ° ÐÐ°Ð³Ð°ÑÐ¸Ð½Ð°', 'Ð¡Ð¸Ð±Ð¸ÑÑÐºÐ°Ñ ÑÐ»Ð¸ÑÐ°', 'ÑÐ»Ð¸ÑÐ° Ð¡Ð¾Ð²ÐµÑÑÐºÐ°Ñ', 'Ð½Ð°Ð±ÐµÑÐµÐ¶Ð½Ð°Ñ ÑÐµÐºÐ¸ Ð£ÑÐ°Ð¹ÐºÐ¸'];
   const seen = new Set<string>();
   for (const name of wantedNames) {
     const f = features.find((v: any) => v.t === 'r' && v.n === name && !seen.has(name));

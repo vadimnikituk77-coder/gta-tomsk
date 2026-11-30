@@ -13,16 +13,16 @@ export class WorldScene extends Phaser.Scene {
   private gx = 8.2; private gy = 8.4;
   private carX = 10.6; private carY = 7.3;
   private inCar = false; private cash = 500; private missionDone = false; private pulse = 0;
-  private readonly originX = 1150; private readonly originY = 100;
+  private readonly originX = 64; private readonly originY = 64;
   private readonly missionX = 5.1; private readonly missionY = 4.5;
   private readonly buildings: Building[] = [
-    {x:2,y:2,w:2.3,h:2,name:'ДОМ С НАЛИЧНИКАМИ',wood:true},
-    {x:7.5,y:1.4,w:3,h:2.1,name:'МАГАЗИН 24/7',color:0x7d8c77},
-    {x:12.2,y:2.2,w:2.7,h:2.1,name:'АВТОСЕРВИС',color:0x9a8064},
-    {x:1.3,y:8.2,w:2.7,h:2.2,name:'ДЕРЕВЯННЫЙ ТОМСК',wood:true},
-    {x:5.3,y:11.5,w:3.2,h:2.1,name:'ГОРОДСКАЯ УСАДЬБА',wood:true},
-    {x:12.3,y:10.6,w:3.1,h:2.4,name:'УНИВЕРСИТЕТ',color:0xb3a68a},
-    {x:16.4,y:6.2,w:2.4,h:2.1,name:'ПАВИЛЬОН',color:0x8c9782}
+    {x:2,y:2,w:2.3,h:2,name:'ÐÐÐ Ð¡ ÐÐÐÐÐ§ÐÐÐÐÐÐ',wood:true},
+    {x:7.5,y:1.4,w:3,h:2.1,name:'ÐÐÐÐÐÐÐ 24/7',color:0x7d8c77},
+    {x:12.2,y:2.2,w:2.7,h:2.1,name:'ÐÐÐ¢ÐÐ¡ÐÐ ÐÐÐ¡',color:0x9a8064},
+    {x:1.3,y:8.2,w:2.7,h:2.2,name:'ÐÐÐ ÐÐÐ¯ÐÐÐ«Ð Ð¢ÐÐÐ¡Ð',wood:true},
+    {x:5.3,y:11.5,w:3.2,h:2.1,name:'ÐÐÐ ÐÐÐ¡ÐÐÐ¯ Ð£Ð¡ÐÐÐ¬ÐÐ',wood:true},
+    {x:12.3,y:10.6,w:3.1,h:2.4,name:'Ð£ÐÐÐÐÐ Ð¡ÐÐ¢ÐÐ¢',color:0xb3a68a},
+    {x:16.4,y:6.2,w:2.4,h:2.1,name:'ÐÐÐÐÐÐ¬ÐÐ',color:0x8c9782}
   ];
 
   constructor(){ super('WorldScene'); }
@@ -30,26 +30,26 @@ export class WorldScene extends Phaser.Scene {
   create(){
     this.world=this.add.graphics();
     this.drawTown(); this.createCar(); this.createPlayer(); this.marker=this.add.graphics().setDepth(7);
-    this.cameras.main.setBounds(0,0,2300,1450);
+    this.cameras.main.setBounds(0,0,1472,1472);
     this.cameras.main.startFollow(this.actor,true,0.08,0.08);
-    this.cameras.main.setZoom(Math.min(window.innerWidth<700?0.78:1,1));
+    this.cameras.main.setZoom(Math.min(window.innerWidth<700?0.82:1,1));
     this.cameras.main.setBackgroundColor('#17231e');
     if(this.input.keyboard) this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,SHIFT') as Record<string,Phaser.Input.Keyboard.Key>;
     else this.keys={};
     this.bindTouchControls();
     this.events.once('destroy',()=>this.held.clear());
     document.getElementById('loading')?.classList.add('hidden');
-    this.scale.on('resize',(size:Phaser.Structs.Size)=>this.cameras.main.setZoom(Math.min(size.width<700?0.78:1,1)));
+    this.scale.on('resize',(size:Phaser.Structs.Size)=>this.cameras.main.setZoom(Math.min(size.width<700?0.82:1,1)));
   }
 
-  private iso(x:number,y:number){return{x:this.originX+(x-y)*54,y:this.originY+(x+y)*27};}
+  private iso(x:number,y:number){return{x:this.originX+x*64,y:this.originY+y*64};}
   private polygon(points:{x:number;y:number}[],color:number){
     this.world.fillStyle(color,1); this.world.beginPath();
     points.forEach((p,i)=>i?this.world.lineTo(p.x,p.y):this.world.moveTo(p.x,p.y));
     this.world.closePath(); this.world.fillPath();
   }
-  private diamond(x:number,y:number,rx:number,ry:number,fill:number){
-    const p=this.iso(x,y); this.polygon([{x:p.x,y:p.y-ry},{x:p.x+rx,y:p.y},{x:p.x,y:p.y+ry},{x:p.x-rx,y:p.y}],fill);
+  private diamond(x:number,y:number,_rx:number,_ry:number,fill:number){
+    const p=this.iso(x,y); this.world.fillStyle(fill,1); this.world.fillRect(p.x-32,p.y-32,64,64);
   }
   private drawTown(){
     this.world.clear();
@@ -68,9 +68,9 @@ export class WorldScene extends Phaser.Scene {
     this.world.fillStyle(0x9eaa9b);this.world.fillEllipse(f.x,f.y,72,34);
     this.world.fillStyle(0x477f83);this.world.fillEllipse(f.x,f.y-5,49,23);
     this.world.fillStyle(0xb9c9b8);this.world.fillCircle(f.x,f.y-12,5);
-    this.add.text(f.x,f.y+32,'НОВОСОБОРНАЯ',{fontFamily:'Arial',fontSize:'11px',color:'#f4e8c5',fontStyle:'bold',stroke:'#27342b',strokeThickness:3}).setOrigin(.5).setDepth(4);
+    this.add.text(f.x,f.y+32,'ÐÐÐÐÐ¡ÐÐÐÐ ÐÐÐ¯',{fontFamily:'Arial',fontSize:'11px',color:'#f4e8c5',fontStyle:'bold',stroke:'#27342b',strokeThickness:3}).setOrigin(.5).setDepth(4);
     const a=this.iso(10,1.3);
-    this.add.text(a.x+8,a.y-28,'ПРОСПЕКТ ЛЕНИНА',{fontFamily:'Arial',fontSize:'12px',color:'#f1d8a4',fontStyle:'bold',stroke:'#26332b',strokeThickness:3}).setOrigin(.5).setDepth(4);
+    this.add.text(a.x+8,a.y-28,'ÐÐ ÐÐ¡ÐÐÐÐ¢ ÐÐÐÐÐÐ',{fontFamily:'Arial',fontSize:'12px',color:'#f1d8a4',fontStyle:'bold',stroke:'#26332b',strokeThickness:3}).setOrigin(.5).setDepth(4);
   }
   private drawBuilding(b:Building){
     const p=this.iso(b.x+b.w/2,b.y+b.h/2),rx=b.w*27,ry=b.h*13.5,h=b.wood?58:72;
@@ -114,7 +114,7 @@ export class WorldScene extends Phaser.Scene {
     g.fillStyle(0x252a29);g.fillRect(-28,8,12,5);g.fillRect(17,8,12,5);
     g.fillStyle(0xf0d99a);g.fillRect(27,-7,5,5);
     this.car=this.add.container(p.x,p.y,[g]).setDepth(8);
-    this.add.text(p.x,p.y+28,'ВАЗ-2109',{fontFamily:'Arial',fontSize:'9px',color:'#f4dfb6',stroke:'#1b241e',strokeThickness:3}).setOrigin(.5).setDepth(9);
+    this.add.text(p.x,p.y+28,'ÐÐÐ-2109',{fontFamily:'Arial',fontSize:'9px',color:'#f4dfb6',stroke:'#1b241e',strokeThickness:3}).setOrigin(.5).setDepth(9);
   }
   private bindTouchControls(){
     document.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(button=>{
@@ -135,15 +135,15 @@ export class WorldScene extends Phaser.Scene {
   private action(){
     if(!this.inCar&&Math.hypot(this.gx-this.carX,this.gy-this.carY)<1.35){
       this.inCar=true;this.actor.setVisible(false);this.cameras.main.startFollow(this.car,true,.1,.1);
-      this.setMission('ЗА РУЛЁМ!','Доедь до жёлтой метки. Машина быстрее пешехода.');return;
+      this.setMission('ÐÐ Ð Ð£ÐÐÐ!','ÐÐ¾ÐµÐ´Ñ Ð´Ð¾ Ð¶ÑÐ»ÑÐ¾Ð¹ Ð¼ÐµÑÐºÐ¸. ÐÐ°ÑÐ¸Ð½Ð° Ð±ÑÑÑÑÐµÐµ Ð¿ÐµÑÐµÑÐ¾Ð´Ð°.');return;
     }
     if(this.inCar){
       this.inCar=false;this.gx=this.carX;this.gy=this.carY+.65;
       const p=this.iso(this.gx,this.gy);this.actor.setPosition(p.x,p.y).setVisible(true);
       this.cameras.main.startFollow(this.actor,true,.08,.08);
-      this.setMission('Сибирский маршрут','Доберись до жёлтой метки у старого деревянного дома.');return;
+      this.setMission('Ð¡Ð¸Ð±Ð¸ÑÑÐºÐ¸Ð¹ Ð¼Ð°ÑÑÑÑÑ','ÐÐ¾Ð±ÐµÑÐ¸ÑÑ Ð´Ð¾ Ð¶ÑÐ»ÑÐ¾Ð¹ Ð¼ÐµÑÐºÐ¸ Ñ ÑÑÐ°ÑÐ¾Ð³Ð¾ Ð´ÐµÑÐµÐ²ÑÐ½Ð½Ð¾Ð³Ð¾ Ð´Ð¾Ð¼Ð°.');return;
     }
-    if(this.missionDone){this.cash+=200;this.updateHud();this.setMission('Задание выполнено','Ты на районе. Исследуй город и найди машину.');}
+    if(this.missionDone){this.cash+=200;this.updateHud();this.setMission('ÐÐ°Ð´Ð°Ð½Ð¸Ðµ Ð²ÑÐ¿Ð¾Ð»Ð½ÐµÐ½Ð¾','Ð¢Ñ Ð½Ð° ÑÐ°Ð¹Ð¾Ð½Ðµ. ÐÑÑÐ»ÐµÐ´ÑÐ¹ Ð³Ð¾ÑÐ¾Ð´ Ð¸ Ð½Ð°Ð¹Ð´Ð¸ Ð¼Ð°ÑÐ¸Ð½Ñ.');}
   }
   private blocked(x:number,y:number){
     return this.buildings.some(b=>x>b.x-.35&&x<b.x+b.w+.35&&y>b.y-.35&&y<b.y+b.h+.35);
@@ -153,7 +153,7 @@ export class WorldScene extends Phaser.Scene {
     const up=this.isDown('W','UP')||this.held.has('up'),down=this.isDown('S','DOWN')||this.held.has('down');
     const left=this.isDown('A','LEFT')||this.held.has('left'),right=this.isDown('D','RIGHT')||this.held.has('right');
     const screenX=(right?1:0)-(left?1:0),screenY=(down?1:0)-(up?1:0),sprint=this.isDown('SHIFT');
-    const dx=(screenX+screenY)*.5,dy=(screenY-screenX)*.5;
+    const dx=screenX,dy=screenY;
     const velocity=this.inCar?0.095:(sprint?0.052:0.034);
     const nx=this.gx+dx*velocity*dt,ny=this.gy+dy*velocity*dt;
     if(dx||dy){if(!this.blocked(nx,this.gy))this.gx=Phaser.Math.Clamp(nx,.3,20.7);if(!this.blocked(this.gx,ny))this.gy=Phaser.Math.Clamp(ny,.3,20.7);}
@@ -168,7 +168,7 @@ export class WorldScene extends Phaser.Scene {
       this.marker.fillStyle(0xffe6a3);this.marker.fillTriangle(m.x,m.y-36,m.x-6,m.y-25,m.x+6,m.y-25);
       if(Math.hypot(this.gx-this.missionX,this.gy-this.missionY)<.8){
         this.missionDone=true;this.cash+=200;this.updateHud();
-        this.setMission('ЗАДАНИЕ ВЫПОЛНЕНО ✓','Получено ₽200. Садись в красную девятку и исследуй город.');
+        this.setMission('ÐÐÐÐÐÐÐ ÐÐ«ÐÐÐÐÐÐÐ â','ÐÐ¾Ð»ÑÑÐµÐ½Ð¾ â½200. Ð¡Ð°Ð´Ð¸ÑÑ Ð² ÐºÑÐ°ÑÐ½ÑÑ Ð´ÐµÐ²ÑÑÐºÑ Ð¸ Ð¸ÑÑÐ»ÐµÐ´ÑÐ¹ Ð³Ð¾ÑÐ¾Ð´.');
         this.marker.clear();
       }
     }
