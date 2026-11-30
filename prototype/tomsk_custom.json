@@ -1,0 +1,43 @@
+{
+  "format": "GBST v500",
+  "tile_count": 64,
+  "tile_size": [
+    64,
+    64
+  ],
+  "tile_atlas": [
+    256,
+    1024
+  ],
+  "sprite_count": 992,
+  "sprite_banks": {
+    "cars": 77,
+    "pedestrians": 316,
+    "code_objects": 546,
+    "map_objects": 53
+  },
+  "sprite_atlas": [
+    256,
+    312
+  ],
+  "car_records": 2,
+  "chunks": [
+    "PALX",
+    "PPAL",
+    "PALB",
+    "TILE",
+    "SPRX",
+    "SPRG",
+    "SPRB",
+    "CARI"
+  ],
+  "bytes": 448380,
+  "sha256": "50705045365211240a441b663313c984cf7ffd59ad76ceae5ae17593a20b3da3",
+  "preview": "prototype/tomsk_custom.png",
+  "original_assets_used": false,
+  "notes": [
+    "All tiles and sprite placeholders are original generated pixel art.",
+    "Synthetic sprites are structural placeholders, not authentic GTA2 pedestrian/car artwork.",
+    "RGEN and SCR mission data are not included."
+  ]
+}

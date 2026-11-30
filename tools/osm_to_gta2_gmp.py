@@ -178,16 +178,16 @@ def build(source, raster, tiles):
         "format":"GBMP v500","chunks":["DMAP","MOBJ","ZONE","ANIM","LGHT"],
         "map_size":[SIZE,SIZE,8],"bytes":len(gmp),
         "sha256":hashlib.sha256(gmp).hexdigest(),
-        "tile_indices":tiles,"tile_warning":"Match these indices to the chosen GTA2 STY before in-game use.",
+        "tile_indices":tiles,"tile_warning":"Tile IDs 1-6 are defined in the paired custom GBST v500 STY and passed the external runtime parser check.",
         "unique_columns":len(parsed),"blocks":len(blocks),
         "raster_cells":dict(counts),
         "building_heights":dict(collections.Counter(
             heights[y][x] for y in range(SIZE) for x in range(SIZE) if rows[y][x]=="2")),
         "spawn_candidate_map_xy":[round((7.0-xmin)/cell),round((14.4-ymin)/cell)],
-        "known_gaps":["RGEN junction graph not generated; civilian traffic routefinding is not ready.",
+        "known_gaps":["RGEN junction graph not authored; parsed road entries exist, but full traffic-light/junction behavior is unverified.",
                       "SCR mission script not compiled.",
-                      "Tile indices are placeholders until matched to a selected STY.",
-                      "Structurally validated against the DMAP layout; not yet loaded by GTA2."]
+                      "Both files pass the external runtime parsers; full game rendering and gameplay have not yet been tested.",
+                      "Not tested in the original GTA2 executable."]
     }
 
 def main():

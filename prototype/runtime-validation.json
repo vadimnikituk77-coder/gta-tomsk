@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "parser_project": "Kajakklubben/gta2-webgl source parser, used only as a local compatibility test harness",
+  "parseStyle": "PASS",
+  "parseMap": "PASS",
+  "decoded_tiles": 64,
+  "sprite_records": 992,
+  "sprite_banks": {
+    "cars": 77,
+    "pedestrians": 316,
+    "code_objects": 546,
+    "map_objects": 53
+  },
+  "car_records": 2,
+  "code_object_sprites": 546,
+  "player_walk_frames": 8,
+  "civilian_walk_frames": 8,
+  "map_rows": 256,
+  "road_entries": 22140,
+  "referenced_tile_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "all_referenced_tile_ids_present": true,
+  "source_presentation_audit": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  },
+  "gameplay_browser_test": "not run",
+  "original_gta2_executable_test": "not run",
+  "original_rockstar_assets_used": false
+}
