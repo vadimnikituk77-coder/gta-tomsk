@@ -11,9 +11,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build Tomsk road network
+        run: python3 tools/build_tomsk_road_graph.py
+      - name: Upload map conversion data
+        uses: actions/upload-artifact@v4
+        with:
+          name: tomsk-map-conversion-data
+          path: |
+            prototype/tomsk-road-network.json
+            prototype/tomsk-road-network-report.json
+            prototype/tomsk.gmp
+            prototype/tomsk_custom.sty
+            prototype/tomsk-gmp-manifest.json
+          retention-days: 14
       - run: npm install --no-audit --no-fund
       - run: npm run build
-      - name: Upload build artifact
+      - name: Upload browser build artifact
         uses: actions/upload-artifact@v4
         with:
           name: gta-tomsk-experiment-dist

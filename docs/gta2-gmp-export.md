@@ -1,29 +1,38 @@
-# Tomsk GTA2 GMP prototype
+# Tomsk map conversion for GTA2
 
-tools/osm_to_gta2_gmp.py converts the OSM-derived 256x256 Tomsk raster into a GBMP v500 file containing a DMAP chunk and empty optional MOBJ/ZONE/ANIM/LGHT chunks.
+## Current conversion layers
 
-## Build
+- `public/tomsk-map.json`: compact OSM geometry for the central Tomsk area.
+- `public/tomsk-gta2-grid.json`: 256 × 256 semantic raster used to create the tile map.
+- `prototype/tomsk.gmp`: GBMP v500 container with a 256 × 256 × 8 DMAP and placeholder optional chunks.
+- `prototype/tomsk_custom.sty`: independently generated custom GBST style; it does not contain Rockstar art.
+- `tools/build_tomsk_road_graph.py`: splits OSM road polylines at geometric crossings and emits a routable graph for the future native RGEN writer.
 
-From the repository root:
+## Road graph
 
-    python3 tools/osm_to_gta2_gmp.py
+Run:
 
-The default outputs are prototype/tomsk.gmp and prototype/tomsk-gmp-manifest.json.
+```sh
+python3 tools/build_tomsk_road_graph.py
+```
 
-## Tile mapping
+Outputs:
 
-The default tile numbers (1–6) are placeholders. GTA2 tile graphics are references into the selected .STY; they must be matched to that style before the map can render correctly. Override them with a JSON object mapping ground, road, grass, building_wall, building_roof and water to tile indices.
+- `prototype/tomsk-road-network.json`: nodes, split road edges, road classes, names and junction list.
+- `prototype/tomsk-road-network-report.json`: compact QA metrics.
 
-## Included
+The graph is an intermediate representation, **not a native GTA2 RGEN chunk**. The compact OSM extract does not retain bridge/tunnel tags, so geometric crossings are currently assumed to be at-grade. This must be reconciled against source OSM tags before final traffic routing.
 
-- 256x256 map with the required unused outer border;
-- z=0 lid-only water columns;
-- flat road/field blocks and green road direction arrows;
-- raised building columns based on OSM height/level tags (clamped to 1–6 blocks);
-- DMAP block table with 12-byte block records.
+## Current measured coverage
 
-## Not yet playable
+The central extract contains 1,157 road features, 1,788 buildings, 720 green areas and 67 water features. The road graph generator currently processes 3,491 source segments and finds 484 nodes with degree 3 or higher. These figures are regenerated from the checked-in OSM extract by the branch CI.
 
-This is a real-format GMP prototype, not a finished playable GTA2 district. The current output has no generated RGEN junction graph, no map objects, no compiled SCR mission, and no matched STY tile set. It has passed an internal binary-structure round-trip check against the published DMAP layout, but has not yet been loaded by the original GTA2 executable or the browser port. Do not replace the live Phaser game with it yet.
+## Remaining work before original-engine playability
 
-The output format follows DMA's GBMP v500 / DMAP specification. The code does not bundle original GTA2 assets.
+1. Match the generated tile IDs to a tested GTA2 style file.
+2. Write and validate the native RGEN junction/traffic graph format.
+3. Add native map objects, garages, zones and spawn points.
+4. Compile mission scripts and verify the district in the original GTA2 browser port.
+5. Test rendering and collisions in the actual engine; the GMP prototype is not yet a playable district.
+
+OpenStreetMap data © OpenStreetMap contributors. See `public/OSM-LICENSE.txt`.
