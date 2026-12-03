@@ -57,7 +57,62 @@ def make_height_grid(source, rows, bounds, cell):
                     heights[y][x] = h
     return heights
 
-def build(source, raster, tiles):
+def directed_arrow_masks(raster, road_network):
+    """Return per-road-cell GTA2 arrow bits from directed OSM graph edges.
+
+    Raster rows increase with the grid's y coordinate. Bit values retain the
+    existing exporter convention: left=1, right=2, row-1=4, row+1=8.
+    The 2D DMAP cannot distinguish overlapping bridge/tunnel levels; the
+    graph itself remains layered and only its explicit directed edges are used.
+    """
+    xmin, ymin, xmax, ymax = raster["world_bounds"]
+    cell = raster["cell_size_world_units"]
+    rows = raster["rows"]
+    road_cells = {(x, y) for y, row in enumerate(rows) for x, code in enumerate(row) if code == "3"}
+    masks = {xy: 0 for xy in road_cells}
+    nodes = {n["id"]: n for n in road_network.get("nodes", [])}
+    directions = [(-1, 0, 1), (1, 0, 2), (0, -1, 4), (0, 1, 8)]
+    edge_count = 0
+    for edge in road_network.get("edges", []):
+        a = nodes.get(edge.get("from")); b = nodes.get(edge.get("to"))
+        if not a or not b:
+            continue
+        ax, ay = float(a["x"]), float(a["y"])
+        bx, by = float(b["x"]), float(b["y"])
+        vx, vy = bx - ax, by - ay
+        length2 = vx * vx + vy * vy
+        if length2 <= 1e-14:
+            continue
+        edge_count += 1
+        minx = max(1, int((min(ax, bx) - cell - xmin) / cell))
+        maxx = min(SIZE - 2, int((max(ax, bx) + cell - xmin) / cell))
+        miny = max(1, int((min(ay, by) - cell - ymin) / cell))
+        maxy = min(SIZE - 2, int((max(ay, by) + cell - ymin) / cell))
+        candidates = []
+        for y in range(miny, maxy + 1):
+            py = ymin + (y + 0.5) * cell
+            for x in range(minx, maxx + 1):
+                if (x, y) not in road_cells:
+                    continue
+                px = xmin + (x + 0.5) * cell
+                t = ((px - ax) * vx + (py - ay) * vy) / length2
+                tc = max(0.0, min(1.0, t))
+                dist = math.hypot(px - (ax + tc * vx), py - (ay + tc * vy))
+                if -0.04 <= t <= 1.04 and dist <= cell * 0.9:
+                    candidates.append((x, y, t))
+        candidate_set = {(x, y): t for x, y, t in candidates}
+        for x, y, t in candidates:
+            for dx, dy, bit in directions:
+                nx, ny = x + dx, y + dy
+                nt = candidate_set.get((nx, ny))
+                if nt is not None and nt > t + 1e-7:
+                    masks[(x, y)] |= bit
+    return masks, {"directed_graph_edges_used": edge_count,
+                   "road_cells_with_outgoing_arrows": sum(v != 0 for v in masks.values()),
+                   "outgoing_direction_links": sum(v.bit_count() for v in masks.values())}
+
+
+def build(source, raster, tiles, road_network=None):
     if raster.get("grid_size") != [SIZE, SIZE]:
         raise ValueError("Expected a 256x256 raster grid")
     rows = raster["rows"]
@@ -92,15 +147,30 @@ def build(source, raster, tiles):
                            lid=face(tiles["building_roof"]),ground=3))
 
     road_ids = {}
+    road_arrow_masks = []
+    road_degree_counts = collections.Counter()
+    if road_network is not None:
+        directed_masks, directed_stats = directed_arrow_masks(raster, road_network)
+    else:
+        directed_masks, directed_stats = {}, {"directed_graph_edges_used": 0,
+            "road_cells_with_outgoing_arrows": 0, "outgoing_direction_links": 0}
     directions = [(-1,0,1),(1,0,2),(0,-1,4),(0,1,8)]
     for y in range(1, SIZE-1):
         for x in range(1, SIZE-1):
             if rows[y][x] != "3":
                 continue
-            arrows = 0
-            for dx,dy,bit in directions:
-                if rows[y+dy][x+dx] == "3":
-                    arrows |= bit
+            if road_network is None:
+                arrows = 0
+                degree = 0
+                for dx,dy,bit in directions:
+                    if rows[y+dy][x+dx] == "3":
+                        arrows |= bit
+                        degree += 1
+            else:
+                arrows = directed_masks.get((x,y), 0)
+                degree = arrows.bit_count()
+            road_arrow_masks.append(arrows)
+            road_degree_counts[str(degree)] += 1
             road_ids[(x,y)] = intern(block(
                 lid=face(tiles["road"]), arrows=arrows, ground=1))
 
@@ -174,6 +244,9 @@ def build(source, raster, tiles):
     if any(v not in parsed for v in base):
         raise ValueError("Base references a missing column")
     counts = collections.Counter("".join(rows))
+    road_cells = len(road_arrow_masks)
+    arrow_cells = sum(mask != 0 for mask in road_arrow_masks)
+    arrow_bits = sum(mask.bit_count() for mask in road_arrow_masks)
     return bytes(gmp), {
         "format":"GBMP v500","chunks":["DMAP","MOBJ","ZONE","ANIM","LGHT"],
         "map_size":[SIZE,SIZE,8],"bytes":len(gmp),
@@ -181,10 +254,20 @@ def build(source, raster, tiles):
         "tile_indices":tiles,"tile_warning":"Tile IDs 1-6 are defined in the paired custom GBST v500 STY and passed the external runtime parser check.",
         "unique_columns":len(parsed),"blocks":len(blocks),
         "raster_cells":dict(counts),
+        "traffic_navigation":{
+            "scheme":"GTA2 block_info.arrows green bits: left=1, right=2, up=4, down=8",
+            "road_cells":road_cells,
+            "cells_with_green_arrows":arrow_cells,
+            "cells_without_green_arrows":road_cells-arrow_cells,
+            "green_direction_links":arrow_bits,
+            "adjacent_road_degree_histogram":dict(sorted(road_degree_counts.items())),
+            "directed_graph":directed_stats,
+            "validation":("Arrows are rasterized from legal directed OSM graph edges; each arrow points to an adjacent road cell. The 2D DMAP cannot encode separate bridge/tunnel traffic layers." if road_network is not None else "Fallback adjacency arrows only; one-way rules and grade separation are not applied. Pass --road-network to enable directed traffic.")
+        },
         "building_heights":dict(collections.Counter(
             heights[y][x] for y in range(SIZE) for x in range(SIZE) if rows[y][x]=="2")),
         "spawn_candidate_map_xy":[round((7.0-xmin)/cell),round((14.4-ymin)/cell)],
-        "known_gaps":["RGEN junction graph not authored; parsed road entries exist, but full traffic-light/junction behavior is unverified.",
+        "known_gaps":["RGEN is intentionally omitted: the public map-format spec describes it as an editor-generated junction cache, and community testing reports GTA2 traffic is unchanged when it is removed; native traffic arrows are stored in DMAP block_info.arrows. The original executable still needs a final test.",
                       "SCR mission script not compiled.",
                       "Both files pass the external runtime parsers; full game rendering and gameplay have not yet been tested.",
                       "Not tested in the original GTA2 executable."]
@@ -197,11 +280,13 @@ def main():
     ap.add_argument("--output",default="prototype/tomsk.gmp")
     ap.add_argument("--report",default="prototype/tomsk-gmp-manifest.json")
     ap.add_argument("--tiles",default=None)
+    ap.add_argument("--road-network",default=None,help="Layered directed OSM road graph JSON")
     args=ap.parse_args()
     source=json.loads(Path(args.source).read_text(encoding="utf-8"))
     raster=json.loads(Path(args.raster).read_text(encoding="utf-8"))
     tiles=DEFAULT_TILES if args.tiles is None else json.loads(args.tiles)
-    data,report=build(source,raster,tiles)
+    road_network=json.loads(Path(args.road_network).read_text(encoding="utf-8")) if args.road_network else None
+    data,report=build(source,raster,tiles,road_network)
     Path(args.output).parent.mkdir(parents=True,exist_ok=True)
     Path(args.report).parent.mkdir(parents=True,exist_ok=True)
     Path(args.output).write_bytes(data)

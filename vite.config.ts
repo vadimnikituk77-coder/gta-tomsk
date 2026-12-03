@@ -1,6 +1,4 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
-  base: '/gta-tomsk/',
-  build: { target: 'es2022', sourcemap: true }
-});
+// GitHub Pages serves this project from /gta-tomsk-play/.
+export default defineConfig({ base: '/gta-tomsk-play/' });

@@ -11,3 +11,13 @@
 .loading{position:fixed;z-index:20;inset:0;background:#111a16;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s}.loading.hidden{opacity:0;pointer-events:none}.loading-logo{font:700 42px Oswald,sans-serif;letter-spacing:2px}.loading-logo span{color:#d9a64d}.loading-line{width:160px;height:2px;background:#334138;margin-top:20px;overflow:hidden}.loading-line:after{content:'';display:block;width:45%;height:100%;background:#d9a64d;animation:load 1s infinite ease-in-out}.loading p{font:9px 'Roboto Mono',monospace;letter-spacing:2px;color:#a6ae9f}@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
 @media(max-width:700px){.mobile-controls{display:flex}.controls-hint{display:none}.mission-card{top:82px;width:230px;padding:10px 11px}.mission-card strong{font-size:17px}.mission-card p{font-size:10px}.brand b{font-size:18px}.topbar{left:12px;right:12px}.status-card{right:12px;top:calc(12px + env(safe-area-inset-top));transform:translateY(51px)}}
 @media(max-height:500px) and (orientation:landscape){.mission-card{top:65px;width:210px}.mobile-controls{padding:0 12px}.mobile-controls button{width:43px;height:43px}.action-button{width:58px!important;height:58px!important}.topbar{top:8px}}
+
+/* In-world NPC dialogue */
+.dialogue-panel{position:fixed;z-index:60;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 28px));padding:16px 18px 14px;background:rgba(15,21,17,.96);border:1px solid rgba(238,197,105,.72);box-shadow:0 12px 42px rgba(0,0,0,.5);color:#f3ead4;backdrop-filter:blur(12px);}
+.dialogue-panel.hidden{display:none;}
+.dialogue-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#d4ad61;font:700 10px 'Roboto Mono',monospace;letter-spacing:1.6px;}
+.dialogue-name{display:block;font:800 16px 'Oswald',sans-serif;letter-spacing:1px;}
+.dialogue-copy{margin:8px 0 14px;color:#d7d4c8;font:13px/1.55 'Roboto Mono',monospace;}
+.dialogue-next{width:100%;min-height:42px;border:1px solid #d5ad5d;background:#c69a4c;color:#171b16;font:800 11px 'Roboto Mono',monospace;letter-spacing:1px;cursor:pointer;}
+.dialogue-next:active{transform:translateY(1px);background:#e2bb70;}
+@media(max-width:600px){.dialogue-panel{bottom:calc(118px + env(safe-area-inset-bottom));padding:13px 14px 12px;}.dialogue-copy{font-size:11px;}}
